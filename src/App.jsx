@@ -102,6 +102,36 @@ function App() {
   const [fotosGaleria, setFotosGaleria] = useState([])
   const [imagensCarregadas, setImagensCarregadas] = useState({})
   const [indiceVitrine, setIndiceVitrine] = useState(0)
+  const [indiceAnuncio, setIndiceAnuncio] = useState(0)
+
+  const anuncios = [
+    {
+      id: 1,
+      titulo: 'Seu negócio merece ser encontrado',
+      descricao: 'Divulgue sua empresa e fique mais perto de quem procura seus serviços.',
+      imagem: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900',
+    },
+    {
+      id: 2,
+      titulo: 'Descubra novos sabores na cidade',
+      descricao: 'Conheça lugares especiais e encontre novas experiências perto de você.',
+      imagem: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=900',
+    },
+    {
+      id: 3,
+      titulo: 'Valorize os negócios locais',
+      descricao: 'Encontre lojas, profissionais e serviços que fazem parte da sua região.',
+      imagem: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=900',
+    },
+  ]
+
+  useEffect(() => {
+    const intervalo = setInterval(() => {
+      setIndiceAnuncio((atual) => (atual + 1) % anuncios.length)
+    }, 4000)
+
+    return () => clearInterval(intervalo)
+  }, [])
 
   useEffect(() => {
     localStorage.setItem(
@@ -316,6 +346,49 @@ function App() {
           </button>
         </div>
       </header>
+
+      <section className="anuncios-destaque" aria-label="Anúncios demonstrativos">
+        <div className="anuncios-container">
+
+          <div className="anuncio-imagem">
+            <img
+              src={anuncios[indiceAnuncio].imagem}
+              alt={anuncios[indiceAnuncio].titulo}
+            />
+          </div>
+        </div>
+
+        <div className="anuncio-controles">
+          <button
+            type="button"
+            className="anuncio-seta"
+            aria-label="Anúncio anterior"
+            onClick={() => setIndiceAnuncio((atual) => (atual - 1 + anuncios.length) % anuncios.length)}
+          >
+            ‹
+          </button>
+
+          {anuncios.map((anuncio, indice) => (
+            <button
+              key={anuncio.id}
+              type="button"
+              className={`anuncio-indicador ${indice === indiceAnuncio ? 'ativo' : ''}`}
+              aria-label={`Mostrar anúncio ${indice + 1}`}
+              aria-current={indice === indiceAnuncio ? 'true' : undefined}
+              onClick={() => setIndiceAnuncio(indice)}
+            />
+          ))}
+
+          <button
+            type="button"
+            className="anuncio-seta"
+            aria-label="Próximo anúncio"
+            onClick={() => setIndiceAnuncio((atual) => (atual + 1) % anuncios.length)}
+          >
+            ›
+          </button>
+        </div>
+      </section>
 
       <main id="inicio">
         <section className="hero">
@@ -901,6 +974,17 @@ const subcategoriasPorCategoria = {
     'Consultoria empresarial'
   ],
 }
+
+
+
+
+
+
+
+
+
+
+
 
 
 
