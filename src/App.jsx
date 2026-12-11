@@ -1046,45 +1046,37 @@ function App() {
               alt={anuncios[indiceAnuncio].titulo}
             />
           </div>
+        </div>
 
-          <div className="anuncio-conteudo">
-            <span className="anuncio-selo">
-              <Sparkles size={14} /> Anúncio
-            </span>
-            <h2>{anuncios[indiceAnuncio].titulo}</h2>
-            <p>{anuncios[indiceAnuncio].descricao}</p>
-          </div>
+        <div className="anuncio-controles">
+          <button
+            type="button"
+            className="anuncio-seta"
+            aria-label="Anúncio anterior"
+            onClick={() => setIndiceAnuncio((atual) => (atual - 1 + anuncios.length) % anuncios.length)}
+          >
+            ‹
+          </button>
 
-          <div className="anuncio-controles">
+          {anuncios.map((anuncio, indice) => (
             <button
+              key={anuncio.id}
               type="button"
-              className="anuncio-seta"
-              aria-label="Anúncio anterior"
-              onClick={() => setIndiceAnuncio((atual) => (atual - 1 + anuncios.length) % anuncios.length)}
-            >
-              ‹
-            </button>
+              className={`anuncio-indicador ${indice === indiceAnuncio ? 'ativo' : ''}`}
+              aria-label={`Mostrar anúncio ${indice + 1}`}
+              aria-current={indice === indiceAnuncio ? 'true' : undefined}
+              onClick={() => setIndiceAnuncio(indice)}
+            />
+          ))}
 
-            {anuncios.map((anuncio, indice) => (
-              <button
-                key={anuncio.id}
-                type="button"
-                className={`anuncio-indicador ${indice === indiceAnuncio ? 'ativo' : ''}`}
-                aria-label={`Mostrar anúncio ${indice + 1}`}
-                aria-current={indice === indiceAnuncio ? 'true' : undefined}
-                onClick={() => setIndiceAnuncio(indice)}
-              />
-            ))}
-
-            <button
-              type="button"
-              className="anuncio-seta"
-              aria-label="Próximo anúncio"
-              onClick={() => setIndiceAnuncio((atual) => (atual + 1) % anuncios.length)}
-            >
-              ›
-            </button>
-          </div>
+          <button
+            type="button"
+            className="anuncio-seta"
+            aria-label="Próximo anúncio"
+            onClick={() => setIndiceAnuncio((atual) => (atual + 1) % anuncios.length)}
+          >
+            ›
+          </button>
         </div>
       </section>
 
