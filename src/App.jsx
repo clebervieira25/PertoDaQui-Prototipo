@@ -1002,6 +1002,9 @@ function App() {
   }
   return (
     <div className="site">
+      {/* Área fixa no topo: barra do cabeçalho + banner de anúncios,
+          os dois visíveis durante a rolagem. */}
+      <div className="cabecalho-fixo">
       <header className="topbar">
         <a className="marca" href="#inicio" onClick={voltarAoTopo} aria-label="PertoDaqui — voltar ao início">
           <span className="marca-simbolo"><MapPin size={23} /></span>
@@ -1079,6 +1082,7 @@ function App() {
           </button>
         </div>
       </section>
+      </div>
 
       <main id="inicio">
         <section className="hero">

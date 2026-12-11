@@ -53,7 +53,9 @@ a {
 
 .site {
   width: 100%;
-  overflow: hidden;
+  /* Só corta na horizontal: overflow-y hidden criaria um contêiner
+     de rolagem e quebraria o position: sticky do cabeçalho. */
+  overflow-x: clip;
 }
 
 .topbar {
@@ -2487,39 +2489,90 @@ a.modal-whatsapp:hover {
   }
 }
 
-/* ===== Cabeçalho fixo no topo =====
-   overflow-x: clip (em vez de hidden) para não quebrar o sticky. */
+/* ===== Área fixa no topo: cabeçalho + banner de anúncios =====
+   O sticky só gruda se nenhum ancestral for contêiner de rolagem:
+   overflow-y precisa ficar visível e só o eixo x é cortado (clip
+   não cria contêiner de rolagem, ao contrário de hidden).
+   Altura total fixa: computador 82 + 12 + 100 + 12 = 206px;
+   celular (até 650px) 70 + 10 + 100 + 10 = 190px. */
 .site {
+  overflow: visible;
   overflow-x: clip;
 }
 
-.topbar {
+.cabecalho-fixo {
   position: sticky;
   top: 0;
   z-index: 50;
+  background: #ffffff;
+  box-shadow: 0 2px 14px rgba(16, 63, 53, .08);
+  padding-bottom: 12px;
+}
+
+.topbar {
   width: 100%;
   max-width: none;
   margin: 0;
   padding: 0 max(28px, calc((100% - 1184px) / 2));
   background: #ffffff;
-  box-shadow: 0 2px 14px rgba(16, 63, 53, .08);
 }
 
-/* Âncoras param abaixo do cabeçalho fixo (82px + respiro). */
+/* Banner compacto dentro da área fixa, com respiro menor. */
+.cabecalho-fixo .anuncios-destaque {
+  position: relative;
+  margin-top: 12px;
+}
+
+/* Controles sobrepostos ao banner, para não somar altura à área fixa. */
+.cabecalho-fixo .anuncio-controles {
+  position: absolute;
+  right: 36px;
+  bottom: 10px;
+  z-index: 2;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 4px 14px rgba(16, 63, 53, .18);
+}
+
+.cabecalho-fixo .anuncio-seta {
+  width: 26px;
+  height: 26px;
+}
+
+/* Âncoras param abaixo da área fixa (206px + respiro). */
 #explorar,
 #sobre,
 #divulgar {
-  scroll-margin-top: 98px;
+  scroll-margin-top: 222px;
 }
 
 @media (max-width: 900px) {
   .topbar {
     padding: 0 19px;
   }
+}
 
+@media (max-width: 650px) {
+  .cabecalho-fixo {
+    padding-bottom: 10px;
+  }
+
+  .cabecalho-fixo .anuncios-destaque {
+    margin-top: 10px;
+  }
+
+  .cabecalho-fixo .anuncio-controles {
+    right: 26px;
+    bottom: 8px;
+  }
+
+  /* Área fixa no celular: 190px + respiro. */
   #explorar,
   #sobre,
   #divulgar {
-    scroll-margin-top: 86px;
+    scroll-margin-top: 206px;
   }
 }
