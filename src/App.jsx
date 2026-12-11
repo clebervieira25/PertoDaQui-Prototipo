@@ -29,6 +29,7 @@ import {
   LocateFixed,
 } from 'lucide-react'
 import './App.css'
+import comerciosImportados from './data/comerciosImportados.json'
 import { salvarImagem, buscarImagem } from './imageStorage'
 import {
   coordenadasValidas,
@@ -55,61 +56,34 @@ const categorias = [
   { nome: 'Profissionais', icone: Briefcase },
 ]
 
-const estabelecimentos = [
-  {
-    id: 1,
-    nome: 'Sabor da Praça',
-    categoria: 'Alimentação',
-    subcategoria: 'Restaurante',
-    descricao: 'Comida regional preparada com carinho e ingredientes frescos.',
-    bairro: 'Centro',
-    local: 'Centro, Russas',
-    endereco: 'Endereço a cadastrar — Centro, Russas - CE',
-    horario: 'Horário de funcionamento a cadastrar',
-    telefone: '',
-    // Coordenadas de exemplo (Centro de Russas-CE), só para demonstrar
-    // o "Perto de mim". Trocar pelas coordenadas reais de cada comércio.
-    latitude: -4.9397,
-    longitude: -37.975,
-    nota: '4.9',
-    imagem: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900',
-    destaque: 'Popular na cidade',
-  },
-  {
-    id: 2,
-    nome: 'Café & Prosa',
-    categoria: 'Alimentação',
-    subcategoria: 'Cafeteria',
-    descricao: 'Um lugar aconchegante para aproveitar bons cafés e conversas.',
-    bairro: 'Centro',
-    local: 'Centro, Russas',
-    endereco: 'Endereço a cadastrar — Centro, Russas - CE',
-    horario: 'Horário de funcionamento a cadastrar',
-    telefone: '',
-    latitude: -4.9389,
-    longitude: -37.9738,
-    nota: '4.8',
-    imagem: 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=900',
-    destaque: 'Vale conhecer',
-  },
-  {
-    id: 3,
-    nome: 'Essência Boutique',
-    categoria: 'Comércio',
-    subcategoria: 'Loja de roupas',
-    descricao: 'Moda, estilo e novidades para diferentes momentos.',
-    bairro: 'Centro',
-    local: 'Centro, Russas',
-    endereco: 'Endereço a cadastrar — Centro, Russas - CE',
-    horario: 'Horário de funcionamento a cadastrar',
-    telefone: '',
-    latitude: -4.9406,
-    longitude: -37.9762,
-    nota: '4.7',
-    imagem: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=900',
-    destaque: 'Novidade',
-  },
-]
+// Base importada do OpenStreetMap: 341 comércios e serviços reais de
+// Russas-CE (dados © OpenStreetMap contributors, licença ODbL).
+// Esta base vem sempre do código; o navegador guarda só cadastros
+// novos e edições da pessoa (ver registrosLocais mais abaixo), para
+// quem já abriu o site não ficar preso numa lista antiga salva.
+const estabelecimentosImportados = comerciosImportados.map((item) => ({
+  ...item,
+  id: item.osmId,
+  nota: '',
+  destaque: '',
+  imagem: '',
+  imagemId: null,
+  galeria: [],
+  galeriaIds: [],
+  facebook: '',
+  tiktok: '',
+}))
+
+const idsImportados = new Set(estabelecimentosImportados.map((item) => item.id))
+
+// Os 3 comércios fictícios das versões anteriores do protótipo.
+// Eles podem estar salvos no navegador de quem já visitou o site e
+// não devem voltar como cadastro local.
+const nomesExemplosFicticios = new Set([
+  'Sabor da Praça',
+  'Café & Prosa',
+  'Essência Boutique',
+])
 
 // Remove acentos e deixa tudo em minúsculas, para a busca
 // encontrar "cafe" quando a pessoa digita "café" (e vice-versa).
@@ -129,25 +103,13 @@ const categoriasAntigas = {
   Lojas: { categoria: 'Comércio', subcategoria: 'Loja de roupas' },
 }
 
-// Os 3 comércios de exemplo foram salvos no navegador em versões
-// anteriores, sem coordenadas. Para a demonstração do "Perto de mim"
-// funcionar também para quem já abriu o protótipo, eles recebem as
-// coordenadas de exemplo do Centro de Russas (só se o nome continuar
-// sendo o do exemplo; comércio real cadastrado não é alterado).
-const coordenadasExemplos = {
-  'Sabor da Praça': { latitude: -4.9397, longitude: -37.975 },
-  'Café & Prosa': { latitude: -4.9389, longitude: -37.9738 },
-  'Essência Boutique': { latitude: -4.9406, longitude: -37.9762 },
-}
-
 function ajustarEstabelecimentoSalvo(item) {
   const ajuste = categoriasAntigas[item.categoria]
-  const exemplo = coordenadasExemplos[item.nome]
   const latitudeSalva = converterCoordenada(item.latitude)
   const longitudeSalva = converterCoordenada(item.longitude)
   const coordenadas = coordenadasValidas(latitudeSalva, longitudeSalva)
     ? { latitude: latitudeSalva, longitude: longitudeSalva }
-    : (exemplo ?? { latitude: null, longitude: null })
+    : { latitude: null, longitude: null }
   const bairroDoLocal = String(item.local ?? '').split(',')[0].trim()
   return {
     ...item,
@@ -205,6 +167,64 @@ const opcoesRaio = [
   { valor: '10', rotulo: 'Até 10 km' },
 ]
 
+
+// Descrição honesta para quem ainda não completou o perfil: usa só
+// categoria/subcategoria e bairro/cidade, sem inventar serviços.
+function descricaoExibida(item) {
+  if (item.descricao?.trim()) return item.descricao
+  const tipo = item.subcategoria || item.categoria
+  return item.bairro
+    ? `${tipo} no bairro ${item.bairro}, em Russas.`
+    : `${tipo} em Russas.`
+}
+
+function iniciaisDoNome(nome) {
+  const palavras = String(nome ?? '')
+    .replace(/[^\p{L}\p{N} ]/gu, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter((palavra) => palavra.length > 1)
+  if (palavras.length === 0) return 'PD'
+  return palavras
+    .slice(0, 2)
+    .map((palavra) => palavra[0].toUpperCase())
+    .join('')
+}
+
+// Foto do comércio ou, sem foto, um placeholder na identidade do
+// site (ícone da categoria + iniciais), nunca uma foto genérica
+// fingindo ser do lugar nem imagem quebrada.
+function FotoEstabelecimento({ item, imagensCarregadas, className }) {
+  const foto =
+    (item.imagemId && imagensCarregadas[item.imagemId]) ||
+    item.imagem ||
+    (item.galeria ?? []).find(Boolean) ||
+    (item.galeriaIds ?? [])
+      .map((id) => imagensCarregadas[id])
+      .find(Boolean)
+  if (foto) {
+    return <img className={className} src={foto} alt={item.nome} loading="lazy" />
+  }
+  const IconeCategoria =
+    categorias.find((categoria) => categoria.nome === item.categoria)?.icone ??
+    Store
+  return (
+    <div
+      className={`${className} foto-placeholder`}
+      role="img"
+      aria-label={`${item.nome} ainda sem foto`}
+    >
+      <span className="foto-placeholder-iniciais">
+        {iniciaisDoNome(item.nome)}
+      </span>
+      <span className="foto-placeholder-icone">
+        <IconeCategoria size={30} />
+      </span>
+      <span className="foto-placeholder-texto">Foto em breve</span>
+    </div>
+  )
+}
+
 // Botão "Perto de mim" + status da localização (usado no hero e nos filtros).
 function ControlePertoDeMim({
   status,
@@ -253,16 +273,46 @@ function ControlePertoDeMim({
 }
 
 function App() {
-  const [listaEstabelecimentos, setListaEstabelecimentos] = useState(() => {
+  // Só cadastros novos e edições ficam no navegador. Na primeira
+  // visita a esta versão, migra da chave antiga preservando cadastros
+  // manuais reais e descartando os 3 exemplos fictícios.
+  const [registrosLocais, setRegistrosLocais] = useState(() => {
     try {
-      const dadosSalvos = localStorage.getItem('pertodaqui-estabelecimentos')
-      return dadosSalvos
-        ? JSON.parse(dadosSalvos).map(ajustarEstabelecimentoSalvo)
-        : estabelecimentos
+      const ajustes = localStorage.getItem('pertodaqui-ajustes-locais-v2')
+      if (ajustes) {
+        const lista = JSON.parse(ajustes)
+        return Array.isArray(lista)
+          ? lista.filter(Boolean).map(ajustarEstabelecimentoSalvo)
+          : []
+      }
+      const antigos = localStorage.getItem('pertodaqui-estabelecimentos')
+      if (!antigos) return []
+      const listaAntiga = JSON.parse(antigos)
+      if (!Array.isArray(listaAntiga)) return []
+      return listaAntiga
+        .filter(
+          (item) =>
+            item &&
+            !nomesExemplosFicticios.has(item.nome) &&
+            !(item.id >= 1 && item.id <= 3 && !item.osmId),
+        )
+        .map(ajustarEstabelecimentoSalvo)
     } catch {
-      return estabelecimentos
+      return []
     }
   })
+  const listaEstabelecimentos = useMemo(() => {
+    const locaisPorId = new Map(
+      registrosLocais.map((item) => [String(item.id), item]),
+    )
+    const importadosComEdicoes = estabelecimentosImportados.map(
+      (item) => locaisPorId.get(String(item.id)) ?? item,
+    )
+    const somenteLocais = registrosLocais.filter(
+      (item) => !idsImportados.has(String(item.id)),
+    )
+    return [...somenteLocais, ...importadosComEdicoes]
+  }, [registrosLocais])
   const [busca, setBusca] = useState('')
   const [categoriaSelecionada, setCategoriaSelecionada] = useState('Todos')
   const [subcategoriaSelecionada, setSubcategoriaSelecionada] = useState('')
@@ -297,6 +347,7 @@ function App() {
     mensagem: '',
   })
   const [raioKm, setRaioKm] = useState('')
+  const [loteResultados, setLoteResultados] = useState({ chave: '', limite: 24 })
   // Coordenadas do formulário de cadastro/edição (texto, para a pessoa
   // poder digitar ou preencher com o botão de localização atual).
   const [latitudeFormulario, setLatitudeFormulario] = useState('')
@@ -313,11 +364,16 @@ function App() {
   }, [])
 
   useEffect(() => {
-    localStorage.setItem(
-      'pertodaqui-estabelecimentos',
-      JSON.stringify(listaEstabelecimentos)
-    )
-  }, [listaEstabelecimentos])
+    try {
+      localStorage.setItem(
+        'pertodaqui-ajustes-locais-v2',
+        JSON.stringify(registrosLocais),
+      )
+    } catch {
+      // Sem espaço/permissão no navegador: o site continua com a
+      // base importada, só não guarda as edições locais.
+    }
+  }, [registrosLocais])
 
   useEffect(() => {
     localStorage.setItem('pertodaqui-favoritos', JSON.stringify(favoritos))
@@ -488,7 +544,18 @@ function App() {
       const notaNumerica = (item) => parseFloat(item.nota) || 0
       return [...filtrados].sort((a, b) => notaNumerica(b) - notaNumerica(a))
     }
-    return filtrados
+    // Recomendados: perfis mais completos primeiro (foto, WhatsApp,
+    // endereço e horário), sem inventar avaliação para ninguém.
+    const completude = (item) =>
+      (item.imagem || item.imagemId ? 4 : 0) +
+      (item.telefone ? 3 : 0) +
+      (item.endereco ? 2 : 0) +
+      (item.horario ? 1 : 0)
+    return [...filtrados].sort(
+      (a, b) =>
+        completude(b) - completude(a) ||
+        a.nome.localeCompare(b.nome, 'pt-BR'),
+    )
   }, [
     listaEstabelecimentos,
     busca,
@@ -501,6 +568,26 @@ function App() {
     localizacaoUsuario,
     raioKm,
   ])
+
+  // Com 341 comércios, mostra um lote por vez. A chave junta busca,
+  // filtros, ordenação e localização: mudou qualquer um, o lote
+  // volta sozinho para os primeiros 24.
+  const chaveFiltros = JSON.stringify([
+    busca,
+    categoriaSelecionada,
+    subcategoriaSelecionada,
+    bairroSelecionado,
+    somenteFavoritos,
+    ordenacao,
+    localizacaoUsuario,
+    raioKm,
+  ])
+  const limiteResultados =
+    loteResultados.chave === chaveFiltros ? loteResultados.limite : 24
+  const resultadosVisiveis = resultados.slice(0, limiteResultados)
+  const favoritosValidos = favoritos.filter((id) =>
+    listaEstabelecimentos.some((item) => item.id === id),
+  )
 
   function limparFiltros() {
     setBusca('')
@@ -696,7 +783,7 @@ function App() {
         ? (telefoneDigitado.startsWith('55') ? telefoneDigitado : `55${telefoneDigitado}`)
         : ''
 
-      const id = estabelecimentoEditando?.id ?? Date.now()
+      const id = estabelecimentoEditando?.id ?? `local-${Date.now()}`
       const fotoPrincipalArquivo = dados.get('imagemArquivo')
       const arquivosGaleria = Array.from(dados.getAll('galeriaArquivos'))
         .filter((arquivo) => arquivo instanceof File && arquivo.size > 0)
@@ -738,13 +825,13 @@ function App() {
       }
 
       if (estabelecimentoEditando) {
-        setListaEstabelecimentos((atuais) =>
-          atuais.map((item) =>
-            item.id === estabelecimentoEditando.id
-              ? { ...item, ...informacoes }
-              : item,
-          ),
-        )
+        // Edição (inclusive de comércio importado) vira um registro
+        // local por cima da base; a base importada continua no código.
+        const editado = { ...estabelecimentoEditando, ...informacoes }
+        setRegistrosLocais((atuais) => [
+          editado,
+          ...atuais.filter((item) => String(item.id) !== String(id)),
+        ])
       } else {
         const novoEstabelecimento = {
           id,
@@ -753,7 +840,7 @@ function App() {
           destaque: 'Novo estabelecimento',
         }
 
-        setListaEstabelecimentos((atuais) => [...atuais, novoEstabelecimento])
+        setRegistrosLocais((atuais) => [novoEstabelecimento, ...atuais])
       }
 
       fecharCadastro()
@@ -1073,7 +1160,7 @@ function App() {
                 onClick={() => setSomenteFavoritos((atual) => !atual)}
               >
                 <Heart size={16} fill={somenteFavoritos ? 'currentColor' : 'none'} />
-                Só favoritos ({favoritos.length})
+                Só favoritos ({favoritosValidos.length})
               </button>
             </div>
           )}
@@ -1110,11 +1197,17 @@ function App() {
           </div>
 
           <div className="grade-estabelecimentos">
-            {resultados.map((item) => (
+            {resultadosVisiveis.map((item) => (
               <article className="card-estabelecimento" key={item.id}>
                 <div className="card-foto">
-                  <img src={item.imagemId ? (imagensCarregadas[item.imagemId] || item.imagem) : item.imagem} alt={item.nome} />
-                  <span className="selo-card">{item.destaque}</span>
+                  <FotoEstabelecimento
+                    item={item}
+                    imagensCarregadas={imagensCarregadas}
+                    className="card-foto-imagem"
+                  />
+                  {item.destaque && (
+                    <span className="selo-card">{item.destaque}</span>
+                  )}
                   <button
                     className={`favorito ${favoritos.includes(item.id) ? 'favorito-ativo' : ''}`}
                     onClick={() => alternarFavorito(item.id)}
@@ -1132,9 +1225,16 @@ function App() {
                   </div>
                   <div className="card-titulo-linha">
                     <h4>{item.nome}</h4>
-                    <span className="nota"><Star size={14} fill="currentColor" /> {item.nota}</span>
+                    {item.nota && (
+                      <span className="nota">
+                        {parseFloat(item.nota) > 0 && (
+                          <Star size={14} fill="currentColor" />
+                        )}{' '}
+                        {item.nota}
+                      </span>
+                    )}
                   </div>
-                  <p>{item.descricao}</p>
+                  <p>{descricaoExibida(item)}</p>
                   {localizacaoUsuario &&
                     (item.distancia !== null ? (
                       <span className="card-distancia">
@@ -1177,6 +1277,29 @@ function App() {
               </div>
             )}
           </div>
+
+          {resultados.length > 0 && (
+            <div className="mostrar-mais">
+              <span>
+                Mostrando {resultadosVisiveis.length} de {resultados.length}{' '}
+                estabelecimentos
+              </span>
+              {limiteResultados < resultados.length && (
+                <button
+                  type="button"
+                  className="botao-mostrar-mais"
+                  onClick={() =>
+                    setLoteResultados({
+                      chave: chaveFiltros,
+                      limite: limiteResultados + 24,
+                    })
+                  }
+                >
+                  Mostrar mais
+                </button>
+              )}
+            </div>
+          )}
         </section>
 
         <section className="chamada-cadastro" id="sobre">
@@ -1241,12 +1364,11 @@ function App() {
                 <label>Tipo de negócio
                   <select
                     name="subcategoria"
-                    required
                     value={subcategoriaFormulario}
                     onChange={(event) => setSubcategoriaFormulario(event.target.value)}
                     disabled={!categoriaFormulario}
                   >
-                    <option value="">Selecione o tipo de negócio</option>
+                    <option value="">Sem tipo definido</option>
                     {(subcategoriasPorCategoria[categoriaFormulario] ?? []).map((subcategoria) => (
                       <option key={subcategoria} value={subcategoria}>
                         {subcategoria}
@@ -1256,11 +1378,11 @@ function App() {
                 </label>
 
                 <label>Descrição
-                  <textarea name="descricao" required maxLength="300" defaultValue={estabelecimentoEditando?.descricao ?? ""} placeholder="Conte um pouco sobre seu negócio." />
+                  <textarea name="descricao" maxLength="300" defaultValue={estabelecimentoEditando?.descricao ?? ""} placeholder="Conte um pouco sobre seu negócio." />
                 </label>
 
                 <label>Bairro
-                  <input name="bairro" required defaultValue={estabelecimentoEditando?.bairro ?? ""} placeholder="Ex.: Centro" />
+                  <input name="bairro" defaultValue={estabelecimentoEditando?.bairro ?? ""} placeholder="Ex.: Centro" />
                 </label>
 
                 <label>Localização
@@ -1268,7 +1390,7 @@ function App() {
                 </label>
 
                 <label>Endereço completo
-                  <input name="endereco" required defaultValue={estabelecimentoEditando?.endereco ?? ""} placeholder="Rua, número e bairro" />
+                  <input name="endereco" defaultValue={estabelecimentoEditando?.endereco ?? ""} placeholder="Rua, número e bairro" />
                 </label>
 
                 <div className="secao-localizacao-mapa">
@@ -1340,7 +1462,7 @@ function App() {
                 </div>
 
                 <label>Horário de funcionamento
-                  <input name="horario" required defaultValue={estabelecimentoEditando?.horario ?? ""} placeholder="Ex.: Segunda a sábado, 8h às 18h" />
+                  <input name="horario" defaultValue={estabelecimentoEditando?.horario ?? ""} placeholder="Ex.: Segunda a sábado, 8h às 18h" />
                 </label>
 
                 <label>WhatsApp com DDD
@@ -1431,10 +1553,10 @@ function App() {
               ×
             </button>
 
-            <img
+            <FotoEstabelecimento
+              item={estabelecimentoSelecionado}
+              imagensCarregadas={imagensCarregadas}
               className="modal-imagem"
-              src={estabelecimentoSelecionado.imagemId ? (imagensCarregadas[estabelecimentoSelecionado.imagemId] || estabelecimentoSelecionado.imagem) : estabelecimentoSelecionado.imagem}
-              alt={estabelecimentoSelecionado.nome}
             />
 
             <div className="modal-conteudo">
@@ -1445,12 +1567,16 @@ function App() {
 
               <h2>{estabelecimentoSelecionado.nome}</h2>
 
-              <span className="nota">
-                <Star size={15} fill="currentColor" />
-                {estabelecimentoSelecionado.nota}
-              </span>
+              {estabelecimentoSelecionado.nota && (
+                <span className="nota">
+                  {parseFloat(estabelecimentoSelecionado.nota) > 0 && (
+                    <Star size={15} fill="currentColor" />
+                  )}{' '}
+                  {estabelecimentoSelecionado.nota}
+                </span>
+              )}
 
-              <p>{estabelecimentoSelecionado.descricao}</p>
+              <p>{descricaoExibida(estabelecimentoSelecionado)}</p>
 
               <div className="modal-informacoes">
                 <div>
@@ -1466,7 +1592,8 @@ function App() {
                     aria-label={`Como chegar em ${estabelecimentoSelecionado.nome} pelo Google Maps`}
                   >
                     {estabelecimentoSelecionado.endereco ||
-                      estabelecimentoSelecionado.local}
+                      estabelecimentoSelecionado.local ||
+                      'Russas - CE'}
                   </a>
                 </div>
                 {localizacaoUsuario &&
@@ -1589,6 +1716,16 @@ function App() {
         </a>
         <p>Descubra o que tem por perto.</p>
         <span>© {new Date().getFullYear()} PertoDaQui</span>
+        <span className="rodape-atribuicao">
+          Dados de lugares: ©{' '}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            OpenStreetMap contributors
+          </a>
+        </span>
       </footer>
     </div>
   )
@@ -1626,12 +1763,14 @@ const subcategoriasPorCategoria = {
   'Alimentação': [
     'Restaurante', 'Pizzaria', 'Hamburgueria', 'Lanchonete',
     'Cafeteria', 'Padaria', 'Doceria', 'Sorveteria',
-    'Açaíteria', 'Bar', 'Marmitaria'
+    'Açaíteria', 'Bar', 'Marmitaria', 'Frigorífico e carnes'
   ],
   'Comércio': [
     'Loja de roupas', 'Loja de calçados', 'Mercado',
     'Mercearia', 'Eletrônicos', 'Móveis', 'Cosméticos',
-    'Papelaria', 'Material esportivo'
+    'Papelaria', 'Material esportivo', 'Brinquedos', 'Presentes',
+    'Ótica', 'Artigos para bebê', 'Arte e artesanato',
+    'Shopping e centro comercial'
   ],
   'Beleza e estética': [
     'Salão de beleza', 'Barbearia', 'Manicure',
@@ -1645,21 +1784,26 @@ const subcategoriasPorCategoria = {
   'Serviços': [
     'Eletricista', 'Encanador', 'Mecânico',
     'Limpeza', 'Refrigeração', 'Costura',
-    'Assistência residencial'
+    'Assistência residencial', 'Transporte e mototáxi', 'Transporte',
+    'Locação de equipamentos', 'Máquinas e equipamentos',
+    'Oficina de bicicletas'
   ],
   'Educação': [
     'Escola', 'Curso profissionalizante', 'Idiomas',
-    'Reforço escolar', 'Informática', 'Aulas particulares'
+    'Reforço escolar', 'Informática', 'Aulas particulares',
+    'Universidade'
   ],
   'Casa e construção': [
     'Material de construção', 'Imobiliária',
     'Arquitetura', 'Engenharia', 'Decoração',
-    'Móveis planejados', 'Pintura'
+    'Móveis planejados', 'Pintura', 'Vidraçaria', 'Metalúrgica',
+    'Gás de cozinha', 'Energia solar', 'Produtos de limpeza'
   ],
   'Automotivo': [
     'Oficina mecânica', 'Lava-jato', 'Autopeças',
     'Borracharia', 'Autoelétrica', 'Funilaria',
-    'Acessórios automotivos'
+    'Acessórios automotivos', 'Posto de combustível',
+    'Concessionária e loja de veículos'
   ],
   'Pets e animais': [
     'Pet shop', 'Veterinária', 'Banho e tosa',
@@ -1668,7 +1812,8 @@ const subcategoriasPorCategoria = {
   'Tecnologia': [
     'Desenvolvimento de sites', 'Marketing digital',
     'Design gráfico', 'Assistência técnica',
-    'Informática', 'Sistemas e aplicativos'
+    'Informática', 'Sistemas e aplicativos',
+    'Internet e telecom', 'Celulares e acessórios'
   ],
   'Eventos e lazer': [
     'Fotografia', 'Buffet', 'Decoração de festas',
@@ -1678,7 +1823,7 @@ const subcategoriasPorCategoria = {
   'Profissionais': [
     'Advocacia', 'Contabilidade', 'Consultoria',
     'Serviços administrativos', 'Recursos humanos',
-    'Consultoria empresarial'
+    'Consultoria empresarial', 'Banco e financeira', 'Lotérica'
   ],
 }
 
