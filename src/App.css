@@ -2576,3 +2576,11 @@ a.modal-whatsapp:hover {
     scroll-margin-top: 206px;
   }
 }
+
+/* Artes reais (Mi Glow Nails): centro da arte sempre visível,
+   inclusive no celular, onde as laterais do banner panorâmico
+   são cortadas pelo enquadramento compacto. */
+.anuncio-imagem img,
+.hero-vitrine-imagem img {
+  object-position: center;
+}

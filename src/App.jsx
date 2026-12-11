@@ -75,7 +75,43 @@ const estabelecimentosImportados = comerciosImportados.map((item) => ({
   tiktok: '',
 }))
 
-const idsImportados = new Set(estabelecimentosImportados.map((item) => item.id))
+// Mi Glow Nails: primeiro negócio cadastrado com arte própria no
+// PertoDaqui (banner do cabeçalho + destaque do hero). Entra na base
+// do código, junto dos importados, para aparecer em qualquer
+// dispositivo. Sem telefone/endereço/horário inventados: só os dados
+// da arte (nome, slogan e Instagram).
+const imagemDestaqueMiGlow = `${import.meta.env.BASE_URL}images/mi-glow-nails-destaque.svg`
+
+const miGlowNails = {
+  id: 'mi-glow-nails',
+  nome: 'Mi Glow Nails',
+  categoria: 'Beleza e estética',
+  subcategoria: 'Manicure',
+  descricao:
+    'Unhas bem cuidadas e sempre lindas, com higiene e segurança em todo atendimento. Atendimento com a Michelle: seu brilho, nosso cuidado!',
+  bairro: '',
+  local: 'Russas, CE',
+  endereco: '',
+  horario: '',
+  telefone: '',
+  latitude: null,
+  longitude: null,
+  instagram: 'https://www.instagram.com/miglow_nails',
+  site: '',
+  facebook: '',
+  tiktok: '',
+  nota: '',
+  destaque: 'Destaque',
+  imagem: imagemDestaqueMiGlow,
+  imagemId: null,
+  galeria: [imagemDestaqueMiGlow],
+  galeriaIds: [],
+  fonte: 'Cadastro PertoDaqui',
+}
+
+const estabelecimentosBase = [miGlowNails, ...estabelecimentosImportados]
+
+const idsBase = new Set(estabelecimentosBase.map((item) => item.id))
 
 // Os 3 comércios fictícios das versões anteriores do protótipo.
 // Eles podem estar salvos no navegador de quem já visitou o site e
@@ -132,6 +168,13 @@ function ajustarEstabelecimentoSalvo(item) {
 }
 
 const anuncios = [
+  {
+    // Arte real da Mi Glow Nails (2272×200), primeiro anúncio.
+    id: 'mi-glow-nails',
+    titulo: 'Mi Glow Nails — Seu brilho, nosso cuidado!',
+    descricao: 'Unhas bem cuidadas, com higiene e segurança em todo atendimento.',
+    imagem: `${import.meta.env.BASE_URL}images/mi-glow-nails-banner.svg`,
+  },
   {
     id: 1,
     titulo: 'Seu negócio merece ser encontrado',
@@ -426,13 +469,13 @@ function App() {
     const locaisPorId = new Map(
       registrosLocais.map((item) => [String(item.id), item]),
     )
-    const importadosComEdicoes = estabelecimentosImportados.map(
+    const baseComEdicoes = estabelecimentosBase.map(
       (item) => locaisPorId.get(String(item.id)) ?? item,
     )
     const somenteLocais = registrosLocais.filter(
-      (item) => !idsImportados.has(String(item.id)),
+      (item) => !idsBase.has(String(item.id)),
     )
-    return [...somenteLocais, ...importadosComEdicoes]
+    return [...somenteLocais, ...baseComEdicoes]
   }, [registrosLocais])
   const [busca, setBusca] = useState('')
   const [categoriaSelecionada, setCategoriaSelecionada] = useState('Todos')
@@ -829,8 +872,22 @@ function App() {
   }
 
   const estabelecimentosVitrine = useMemo(() => {
-    // Comércios com foto real cadastrada entram primeiro (até 3).
+    // Mi Glow Nails abre a vitrine com a arte real dela (1600×1200).
+    const destaqueMiGlow = listaEstabelecimentos
+      .filter((item) => String(item.id) === miGlowNails.id)
+      .map((item) => ({
+        ...item,
+        imagemSrc:
+          (item.imagemId && imagensCarregadas[item.imagemId]) ||
+          item.imagem ||
+          imagemDestaqueMiGlow,
+        demonstracao: false,
+      }))
+
+    // Depois, comércios com foto real cadastrada (até 2, para a
+    // vitrine não passar de 8 com os destaques de demonstração).
     const comFotoReal = listaEstabelecimentos
+      .filter((item) => String(item.id) !== miGlowNails.id)
       .map((item) => {
         const fotoPrincipal = item.imagemId
           ? imagensCarregadas[item.imagemId]
@@ -852,7 +909,7 @@ function App() {
       })
       .filter((item) => item.imagemSrc)
       .sort((a, b) => b.prioridade - a.prioridade)
-      .slice(0, 3)
+      .slice(0, 2)
 
     // Depois os 5 destaques de demonstração (comércios reais
     // importados, imagem ilustrativa da categoria), para a vitrine
@@ -869,7 +926,7 @@ function App() {
         demonstracao: true,
       }))
 
-    return [...comFotoReal, ...demonstracao]
+    return [...destaqueMiGlow, ...comFotoReal, ...demonstracao]
   }, [listaEstabelecimentos, imagensCarregadas])
 
   const estabelecimentoVitrine =
@@ -1154,22 +1211,28 @@ function App() {
               />
             </button>
 
-            <div className="cartao-flutuante">
-              <span className="flutuante-icone"><MapPinned size={20} /></span>
-              <div>
-                <strong>{estabelecimentoVitrine?.nome || "Explore sua cidade"}</strong>
-                <span>{estabelecimentoVitrine?.categoria || "Boas descobertas começam perto."}</span>
+            {/* Na arte da Mi Glow o nome já vem na imagem; o cartão
+                flutuante só cobriria o "Agende seu horário" dela. */}
+            {String(estabelecimentoVitrine?.id) !== miGlowNails.id && (
+              <div className="cartao-flutuante">
+                <span className="flutuante-icone"><MapPinned size={20} /></span>
+                <div>
+                  <strong>{estabelecimentoVitrine?.nome || "Explore sua cidade"}</strong>
+                  <span>{estabelecimentoVitrine?.categoria || "Boas descobertas começam perto."}</span>
+                </div>
+                <ArrowUpRight size={20} />
               </div>
-              <ArrowUpRight size={20} />
-            </div>
+            )}
 
             <div className="hero-selo">
               <Sparkles size={15} />{' '}
               {estabelecimentoVitrine?.demonstracao
                 ? 'Destaque de demonstração'
-                : estabelecimentoVitrine
-                  ? 'Negócio local'
-                  : 'Feito para conectar'}
+                : estabelecimentoVitrine?.destaque
+                  ? estabelecimentoVitrine.destaque
+                  : estabelecimentoVitrine
+                    ? 'Negócio local'
+                    : 'Feito para conectar'}
             </div>
 
             {estabelecimentoVitrine?.demonstracao && (
