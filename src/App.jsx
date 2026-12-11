@@ -27,6 +27,7 @@ import {
   Briefcase,
   Navigation,
   LocateFixed,
+  MessageCircle,
 } from 'lucide-react'
 import './App.css'
 import comerciosImportados from './data/comerciosImportados.json'
@@ -1459,7 +1460,57 @@ function App() {
           )}
         </section>
 
-        <section className="chamada-cadastro" id="sobre">
+        <section className="sobre" id="sobre">
+          <div className="sobre-texto">
+            <span className="sobretitulo">SOBRE O PERTODAQUI</span>
+            <h2>Nasceu em Russas, para Russas.</h2>
+            <p>
+              O PertoDaqui foi criado pelo Cleber, desenvolvedor fullstack e
+              morador de Russas, no Ceará. A ideia nasceu de uma dificuldade
+              simples: quando ele precisava encontrar um comércio ou serviço
+              específico da cidade, buscava no Google e nas redes sociais e,
+              muitas vezes, simplesmente não achava.
+            </p>
+            <p>
+              O problema não era falta de negócio bom em Russas. Era falta de
+              um lugar só da cidade onde encontrar tudo isso: quem vende, quem
+              conserta, quem atende, em qual bairro fica e como chamar no
+              WhatsApp.
+            </p>
+            <p>
+              O objetivo do PertoDaqui é aproximar quem procura de quem
+              oferece, aqui mesmo: buscar por categoria, bairro ou
+              proximidade, ver onde fica, traçar a rota e falar direto com o
+              negócio. E, para o pequeno empreendedor, ser encontrado por
+              quem já está procurando, sem depender só de rede social.
+            </p>
+          </div>
+          <div className="sobre-destaques">
+            <div className="sobre-destaque">
+              <span className="sobre-destaque-icone"><MapPinned size={22} /></span>
+              <div>
+                <strong>Só Russas</strong>
+                <p>Busca feita para a cidade, bairro a bairro.</p>
+              </div>
+            </div>
+            <div className="sobre-destaque">
+              <span className="sobre-destaque-icone"><LocateFixed size={22} /></span>
+              <div>
+                <strong>Perto de você</strong>
+                <p>Encontre por proximidade e trace a rota.</p>
+              </div>
+            </div>
+            <div className="sobre-destaque">
+              <span className="sobre-destaque-icone"><MessageCircle size={22} /></span>
+              <div>
+                <strong>Direto no WhatsApp</strong>
+                <p>Sem intermediário entre cliente e negócio.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="chamada-cadastro" id="divulgar">
           <div className="chamada-icone"><Store size={27} /></div>
           <div>
             <span>VOCÊ TEM UM NEGÓCIO LOCAL?</span>

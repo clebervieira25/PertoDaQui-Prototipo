@@ -2229,3 +2229,92 @@ a.modal-whatsapp:hover {
     height: 190px;
   }
 }
+
+/* Seção Sobre: história e objetivo do PertoDaqui */
+.sobre {
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: 70px 28px 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, .85fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.sobre-texto h2 {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: var(--verde-escuro);
+  font-size: 32px;
+  letter-spacing: -1px;
+  margin: 9px 0 16px;
+}
+
+.sobre-texto p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #43524c;
+}
+
+.sobre-destaques {
+  display: grid;
+  gap: 14px;
+  padding-top: 34px;
+}
+
+.sobre-destaque {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: #f8faf8;
+}
+
+.sobre-destaque-icone {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--verde-claro);
+  color: var(--verde);
+}
+
+.sobre-destaque strong {
+  display: block;
+  color: var(--verde-escuro);
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.sobre-destaque p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--cinza);
+}
+
+@media (max-width: 900px) {
+  .sobre {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 55px 25px 5px;
+  }
+
+  .sobre-destaques {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 650px) {
+  .sobre {
+    padding: 45px 20px 0;
+  }
+
+  .sobre-texto h2 {
+    font-size: 27px;
+  }
+}
