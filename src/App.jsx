@@ -522,7 +522,7 @@ function App() {
   useEffect(() => {
     const intervalo = setInterval(() => {
       setIndiceAnuncio((atual) => (atual + 1) % anuncios.length)
-    }, 4000)
+    }, 5000)
 
     return () => clearInterval(intervalo)
   }, [])
@@ -939,7 +939,7 @@ function App() {
 
     const intervalo = setInterval(() => {
       setIndiceVitrine((atual) => (atual + 1) % estabelecimentosVitrine.length)
-    }, 4000)
+    }, 5000)
 
     return () => clearInterval(intervalo)
   }, [estabelecimentosVitrine.length])
