@@ -1585,3 +1585,497 @@ a.modal-whatsapp:hover {
   max-height: 100px;
   object-fit: cover;
 }
+
+/* ===== Fechamento do MVP: menu mobile, filtros, favoritos e estado vazio ===== */
+.topbar {
+  position: relative;
+}
+
+.nav-divulgar {
+  display: none;
+}
+
+.painel-filtros {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: -14px 0 30px;
+  padding: 16px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: #f7faf8;
+}
+
+.painel-filtros .filtro-subcategoria {
+  margin: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+}
+
+.painel-filtros .filtro-subcategoria label {
+  color: #65736d;
+}
+
+.painel-filtros .filtro-subcategoria select {
+  border-color: var(--borda);
+  background: white;
+  color: var(--texto);
+}
+
+.painel-filtros .filtro-subcategoria select option {
+  background: white;
+  color: var(--texto);
+}
+
+.painel-filtros .filtro-subcategoria select:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.filtro-ativo {
+  border-color: var(--verde);
+  color: var(--verde);
+  background: var(--verde-claro);
+}
+
+.filtro-favoritos {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  background: white;
+  color: #65736d;
+  font-size: 12px;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.filtro-favoritos:hover {
+  border-color: var(--verde);
+  color: var(--verde);
+}
+
+.filtro-favoritos-ativo {
+  border-color: var(--verde);
+  background: var(--verde);
+  color: white;
+}
+
+.filtro-favoritos-ativo:hover {
+  color: white;
+  background: var(--verde-escuro);
+}
+
+.cidade-selecionada {
+  cursor: default;
+}
+
+.sem-resultados p {
+  margin: 0 0 16px;
+  line-height: 1.6;
+}
+
+.botao-limpar-filtros {
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--verde);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.botao-limpar-filtros:hover {
+  background: var(--verde-escuro);
+}
+
+/* Rótulos legíveis das redes sociais no modal */
+.modal-redes-sociais {
+  flex-wrap: wrap;
+}
+
+.modal-redes-sociais a {
+  width: auto;
+  height: auto;
+  padding: 10px 16px;
+  color: #dce6df;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.botao-cancelar-formulario {
+  width: 100%;
+  padding: 13px 20px;
+  border: 1px solid #34443a;
+  border-radius: 10px;
+  background: transparent;
+  color: #aab8af;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.botao-cancelar-formulario:hover {
+  border-color: #57c397;
+  color: #f3f7f4;
+}
+
+@media (max-width: 650px) {
+  .navegacao-aberta {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    height: auto;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 16px;
+    right: 16px;
+    z-index: 60;
+    padding: 12px;
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 18px 45px #173e3022;
+  }
+
+  .navegacao-aberta a {
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 14px;
+  }
+
+  .navegacao-aberta a:hover {
+    background: var(--verde-claro);
+  }
+
+  .navegacao-aberta .nav-ativo::after {
+    display: none;
+  }
+
+  .navegacao-aberta .nav-divulgar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 13px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--verde);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .painel-filtros {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .painel-filtros .filtro-subcategoria select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .filtro-favoritos {
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* Mostra o rótulo da ordenação também no celular */
+  .ordenar {
+    font-size: 11px;
+    padding: 10px 12px;
+    white-space: nowrap;
+  }
+
+  .resultados-cabecalho {
+    gap: 12px;
+  }
+}
+
+/* ===== "Como chegar" e "Perto de mim" (localização) ===== */
+.controle-perto-de-mim {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  max-width: 520px;
+}
+
+.controle-perto-botoes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.botao-perto-de-mim {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 1px solid var(--verde);
+  border-radius: 10px;
+  background: white;
+  color: var(--verde);
+  font-size: 13px;
+  font-weight: 800;
+  transition: .2s;
+}
+
+.botao-perto-de-mim:hover:not(:disabled) {
+  background: var(--verde-claro);
+  transform: translateY(-1px);
+}
+
+.botao-perto-de-mim:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.botao-perto-ativo {
+  background: var(--verde);
+  color: white;
+}
+
+.botao-perto-ativo:hover:not(:disabled) {
+  background: var(--verde-escuro);
+}
+
+.botao-desativar-localizacao {
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: #65736d;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.botao-desativar-localizacao:hover {
+  color: var(--verde-escuro);
+}
+
+.status-localizacao {
+  margin: 0;
+  color: #65736d;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.status-localizacao-ativo {
+  color: var(--verde);
+  font-weight: 600;
+}
+
+.status-localizacao-erro {
+  color: #b3261e;
+  font-weight: 600;
+}
+
+/* Dentro do painel de filtros o controle fica sem margem extra */
+.painel-filtros .controle-perto-de-mim {
+  margin-top: 0;
+  max-width: none;
+}
+
+.filtro-perto-de-mim {
+  display: grid;
+  gap: 14px;
+}
+
+.ajuda-filtro-raio {
+  color: #829089;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.nota-proximidade {
+  display: block;
+  margin-top: 4px;
+  color: var(--verde);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Distância e endereço clicável no card */
+.card-distancia {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -6px 0 13px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--verde-claro);
+  color: var(--verde-escuro);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.card-sem-localizacao {
+  display: inline-block;
+  margin: -6px 0 13px;
+  color: #9aa79f;
+  font-size: 11px;
+  font-style: italic;
+}
+
+.card-endereco-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #829089;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.card-endereco-link svg {
+  flex-shrink: 0;
+  color: var(--verde);
+}
+
+.card-endereco-link:hover,
+.card-endereco-link:focus-visible {
+  color: var(--verde);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Endereço clicável e botão "Como chegar" no modal */
+.modal-endereco-link {
+  color: #c5d0c9;
+  text-decoration: underline;
+  text-decoration-color: rgba(87, 195, 151, .55);
+  text-underline-offset: 3px;
+}
+
+.modal-endereco-link:hover,
+.modal-endereco-link:focus-visible {
+  color: #7bd6a4;
+}
+
+.modal-como-chegar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  margin: 12px 0;
+  padding: 15px 20px;
+  border: 1px solid #57c397;
+  border-radius: 10px;
+  background: #eaf3ef;
+  color: #103f35;
+  font-weight: 800;
+  transition: .2s;
+}
+
+.modal-como-chegar:hover {
+  background: #d7eadf;
+  transform: translateY(-1px);
+}
+
+/* Coordenadas no formulário do comerciante (modal escuro) */
+.secao-localizacao-mapa {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.titulo-localizacao-mapa {
+  color: #dce6df;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ajuda-localizacao-mapa {
+  margin: 0;
+  color: #aab8af;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.botao-usar-localizacao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid #57c397;
+  border-radius: 10px;
+  background: transparent;
+  color: #7bd6a4;
+  font-size: 13px;
+  font-weight: 800;
+  transition: .2s;
+}
+
+.botao-usar-localizacao:hover:not(:disabled) {
+  background: rgba(87, 195, 151, .12);
+}
+
+.botao-usar-localizacao:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.campos-coordenadas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.status-localizacao-formulario {
+  margin: 0;
+  color: #aab8af;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.status-localizacao-formulario.status-localizacao-ativo {
+  color: #7bd6a4;
+}
+
+.status-localizacao-formulario.status-localizacao-erro {
+  color: #ffb4ab;
+}
+
+@media (max-width: 650px) {
+  .controle-perto-de-mim {
+    max-width: none;
+  }
+
+  .botao-perto-de-mim {
+    justify-content: center;
+    width: 100%;
+    padding: 14px 18px;
+  }
+
+  .botao-desativar-localizacao {
+    width: 100%;
+    text-align: center;
+  }
+
+  .filtro-perto-de-mim {
+    width: 100%;
+  }
+
+  .campos-coordenadas {
+    grid-template-columns: 1fr;
+  }
+
+  .card-endereco-link {
+    padding: 6px 0;
+  }
+}

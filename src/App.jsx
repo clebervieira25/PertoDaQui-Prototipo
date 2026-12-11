@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Search,
   MapPin,
@@ -11,6 +11,7 @@ import {
   Heart,
   SlidersHorizontal,
   Menu,
+  X,
   Star,
   MapPinned,
   Sparkles,
@@ -24,9 +25,19 @@ import {
   Laptop,
   PartyPopper,
   Briefcase,
+  Navigation,
+  LocateFixed,
 } from 'lucide-react'
 import './App.css'
 import { salvarImagem, buscarImagem } from './imageStorage'
+import {
+  coordenadasValidas,
+  converterCoordenada,
+  distanciaKm,
+  formatarDistancia,
+  linkComoChegar,
+  obterLocalizacaoAtual,
+} from './location.js'
 
 const categorias = [
   { nome: 'Todos', icone: Store },
@@ -48,12 +59,18 @@ const estabelecimentos = [
   {
     id: 1,
     nome: 'Sabor da Praça',
-    categoria: 'Restaurantes',
+    categoria: 'Alimentação',
+    subcategoria: 'Restaurante',
     descricao: 'Comida regional preparada com carinho e ingredientes frescos.',
+    bairro: 'Centro',
     local: 'Centro, Russas',
-    endereco: 'Endereço a cadastrar',
+    endereco: 'Endereço a cadastrar — Centro, Russas - CE',
     horario: 'Horário de funcionamento a cadastrar',
     telefone: '',
+    // Coordenadas de exemplo (Centro de Russas-CE), só para demonstrar
+    // o "Perto de mim". Trocar pelas coordenadas reais de cada comércio.
+    latitude: -4.9397,
+    longitude: -37.975,
     nota: '4.9',
     imagem: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900',
     destaque: 'Popular na cidade',
@@ -61,9 +78,16 @@ const estabelecimentos = [
   {
     id: 2,
     nome: 'Café & Prosa',
-    categoria: 'Cafeterias',
+    categoria: 'Alimentação',
+    subcategoria: 'Cafeteria',
     descricao: 'Um lugar aconchegante para aproveitar bons cafés e conversas.',
+    bairro: 'Centro',
     local: 'Centro, Russas',
+    endereco: 'Endereço a cadastrar — Centro, Russas - CE',
+    horario: 'Horário de funcionamento a cadastrar',
+    telefone: '',
+    latitude: -4.9389,
+    longitude: -37.9738,
     nota: '4.8',
     imagem: 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=900',
     destaque: 'Vale conhecer',
@@ -71,20 +95,170 @@ const estabelecimentos = [
   {
     id: 3,
     nome: 'Essência Boutique',
-    categoria: 'Lojas',
+    categoria: 'Comércio',
+    subcategoria: 'Loja de roupas',
     descricao: 'Moda, estilo e novidades para diferentes momentos.',
-    local: 'Russas, CE',
+    bairro: 'Centro',
+    local: 'Centro, Russas',
+    endereco: 'Endereço a cadastrar — Centro, Russas - CE',
+    horario: 'Horário de funcionamento a cadastrar',
+    telefone: '',
+    latitude: -4.9406,
+    longitude: -37.9762,
     nota: '4.7',
     imagem: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=900',
     destaque: 'Novidade',
   },
 ]
 
+// Remove acentos e deixa tudo em minúsculas, para a busca
+// encontrar "cafe" quando a pessoa digita "café" (e vice-versa).
+function normalizarTexto(texto) {
+  return String(texto ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+}
+
+// Dados salvos por versões antigas do protótipo podem ter categorias
+// como "Restaurantes" e não ter o campo bairro. Esta função ajusta
+// esses registros ao carregar, sem apagar o que a pessoa cadastrou.
+const categoriasAntigas = {
+  Restaurantes: { categoria: 'Alimentação', subcategoria: 'Restaurante' },
+  Cafeterias: { categoria: 'Alimentação', subcategoria: 'Cafeteria' },
+  Lojas: { categoria: 'Comércio', subcategoria: 'Loja de roupas' },
+}
+
+// Os 3 comércios de exemplo foram salvos no navegador em versões
+// anteriores, sem coordenadas. Para a demonstração do "Perto de mim"
+// funcionar também para quem já abriu o protótipo, eles recebem as
+// coordenadas de exemplo do Centro de Russas (só se o nome continuar
+// sendo o do exemplo; comércio real cadastrado não é alterado).
+const coordenadasExemplos = {
+  'Sabor da Praça': { latitude: -4.9397, longitude: -37.975 },
+  'Café & Prosa': { latitude: -4.9389, longitude: -37.9738 },
+  'Essência Boutique': { latitude: -4.9406, longitude: -37.9762 },
+}
+
+function ajustarEstabelecimentoSalvo(item) {
+  const ajuste = categoriasAntigas[item.categoria]
+  const exemplo = coordenadasExemplos[item.nome]
+  const latitudeSalva = converterCoordenada(item.latitude)
+  const longitudeSalva = converterCoordenada(item.longitude)
+  const coordenadas = coordenadasValidas(latitudeSalva, longitudeSalva)
+    ? { latitude: latitudeSalva, longitude: longitudeSalva }
+    : (exemplo ?? { latitude: null, longitude: null })
+  const bairroDoLocal = String(item.local ?? '').split(',')[0].trim()
+  return {
+    ...item,
+    categoria: ajuste?.categoria ?? item.categoria,
+    subcategoria: item.subcategoria || ajuste?.subcategoria || '',
+    bairro:
+      item.bairro ||
+      (bairroDoLocal && normalizarTexto(bairroDoLocal) !== 'russas'
+        ? bairroDoLocal
+        : ''),
+    endereco: item.endereco ?? '',
+    horario: item.horario ?? '',
+    telefone: item.telefone ?? '',
+    // Cadastros antigos sem coordenadas viram null (sem localização
+    // cadastrada), em vez de quebrar a busca por proximidade.
+    latitude: coordenadas.latitude,
+    longitude: coordenadas.longitude,
+  }
+}
+
+const anuncios = [
+  {
+    id: 1,
+    titulo: 'Seu negócio merece ser encontrado',
+    descricao: 'Divulgue sua empresa e fique mais perto de quem procura seus serviços.',
+    imagem: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900',
+  },
+  {
+    id: 2,
+    titulo: 'Descubra novos sabores na cidade',
+    descricao: 'Conheça lugares especiais e encontre novas experiências perto de você.',
+    imagem: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=900',
+  },
+  {
+    id: 3,
+    titulo: 'Valorize os negócios locais',
+    descricao: 'Encontre lojas, profissionais e serviços que fazem parte da sua região.',
+    imagem: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=900',
+  },
+]
+
+const rotulosOrdenacao = {
+  recomendados: 'Recomendados',
+  nome: 'Nome A-Z',
+  nota: 'Melhor nota',
+  perto: 'Mais perto',
+}
+
+// Opções do filtro de raio do "Perto de mim" (valor em km, '' = qualquer).
+const opcoesRaio = [
+  { valor: '', rotulo: 'Qualquer distância' },
+  { valor: '1', rotulo: 'Até 1 km' },
+  { valor: '3', rotulo: 'Até 3 km' },
+  { valor: '5', rotulo: 'Até 5 km' },
+  { valor: '10', rotulo: 'Até 10 km' },
+]
+
+// Botão "Perto de mim" + status da localização (usado no hero e nos filtros).
+function ControlePertoDeMim({
+  status,
+  localizacaoAtiva,
+  aoAtivar,
+  aoDesativar,
+  anunciarStatus = true,
+}) {
+  return (
+    <div className="controle-perto-de-mim">
+      <div className="controle-perto-botoes">
+        <button
+          type="button"
+          className={`botao-perto-de-mim ${localizacaoAtiva ? 'botao-perto-ativo' : ''}`}
+          aria-pressed={localizacaoAtiva}
+          disabled={status.tipo === 'buscando'}
+          onClick={aoAtivar}
+        >
+          <LocateFixed size={17} />
+          {status.tipo === 'buscando'
+            ? 'Buscando localização…'
+            : localizacaoAtiva
+              ? 'Perto de mim ativado'
+              : 'Perto de mim'}
+        </button>
+        {localizacaoAtiva && (
+          <button
+            type="button"
+            className="botao-desativar-localizacao"
+            onClick={aoDesativar}
+          >
+            Desativar localização
+          </button>
+        )}
+      </div>
+      {status.mensagem && (
+        <p
+          className={`status-localizacao status-localizacao-${status.tipo}`}
+          aria-live={anunciarStatus ? 'polite' : undefined}
+        >
+          {status.mensagem}
+        </p>
+      )}
+    </div>
+  )
+}
+
 function App() {
   const [listaEstabelecimentos, setListaEstabelecimentos] = useState(() => {
     try {
       const dadosSalvos = localStorage.getItem('pertodaqui-estabelecimentos')
-      return dadosSalvos ? JSON.parse(dadosSalvos) : estabelecimentos
+      return dadosSalvos
+        ? JSON.parse(dadosSalvos).map(ajustarEstabelecimentoSalvo)
+        : estabelecimentos
     } catch {
       return estabelecimentos
     }
@@ -94,7 +268,19 @@ function App() {
   const [subcategoriaSelecionada, setSubcategoriaSelecionada] = useState('')
   const [categoriaFormulario, setCategoriaFormulario] = useState('')
   const [subcategoriaFormulario, setSubcategoriaFormulario] = useState('')
-  const [favoritos, setFavoritos] = useState([])
+  const [bairroSelecionado, setBairroSelecionado] = useState('')
+  const [somenteFavoritos, setSomenteFavoritos] = useState(false)
+  const [filtrosAbertos, setFiltrosAbertos] = useState(true)
+  const [ordenacao, setOrdenacao] = useState('recomendados')
+  const [menuAberto, setMenuAberto] = useState(false)
+  const [favoritos, setFavoritos] = useState(() => {
+    try {
+      const salvos = JSON.parse(localStorage.getItem('pertodaqui-favoritos'))
+      return Array.isArray(salvos) ? salvos : []
+    } catch {
+      return []
+    }
+  })
   const [estabelecimentoSelecionado, setEstabelecimentoSelecionado] = useState(null)
   const [cadastroAberto, setCadastroAberto] = useState(false)
   const [estabelecimentoEditando, setEstabelecimentoEditando] = useState(null)
@@ -103,27 +289,20 @@ function App() {
   const [imagensCarregadas, setImagensCarregadas] = useState({})
   const [indiceVitrine, setIndiceVitrine] = useState(0)
   const [indiceAnuncio, setIndiceAnuncio] = useState(0)
-
-  const anuncios = [
-    {
-      id: 1,
-      titulo: 'Seu negócio merece ser encontrado',
-      descricao: 'Divulgue sua empresa e fique mais perto de quem procura seus serviços.',
-      imagem: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900',
-    },
-    {
-      id: 2,
-      titulo: 'Descubra novos sabores na cidade',
-      descricao: 'Conheça lugares especiais e encontre novas experiências perto de você.',
-      imagem: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=900',
-    },
-    {
-      id: 3,
-      titulo: 'Valorize os negócios locais',
-      descricao: 'Encontre lojas, profissionais e serviços que fazem parte da sua região.',
-      imagem: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=900',
-    },
-  ]
+  // Localização da pessoa ("Perto de mim"): fica só na memória da página,
+  // nunca é salva no navegador.
+  const [localizacaoUsuario, setLocalizacaoUsuario] = useState(null)
+  const [statusLocalizacao, setStatusLocalizacao] = useState({
+    tipo: 'inativo', // inativo | buscando | ativo | erro
+    mensagem: '',
+  })
+  const [raioKm, setRaioKm] = useState('')
+  // Coordenadas do formulário de cadastro/edição (texto, para a pessoa
+  // poder digitar ou preencher com o botão de localização atual).
+  const [latitudeFormulario, setLatitudeFormulario] = useState('')
+  const [longitudeFormulario, setLongitudeFormulario] = useState('')
+  const [statusLocalizacaoFormulario, setStatusLocalizacaoFormulario] =
+    useState({ tipo: 'inativo', mensagem: '' })
 
   useEffect(() => {
     const intervalo = setInterval(() => {
@@ -139,6 +318,53 @@ function App() {
       JSON.stringify(listaEstabelecimentos)
     )
   }, [listaEstabelecimentos])
+
+  useEffect(() => {
+    localStorage.setItem('pertodaqui-favoritos', JSON.stringify(favoritos))
+  }, [favoritos])
+
+  // Prévias das fotos: a URL de cada arquivo é criada uma única vez
+  // (useMemo) e liberada com revoke quando a foto muda ou o formulário fecha.
+  const previaPrincipal = useMemo(
+    () => (fotoPrincipal ? URL.createObjectURL(fotoPrincipal) : null),
+    [fotoPrincipal],
+  )
+  useEffect(() => {
+    return () => {
+      if (previaPrincipal) URL.revokeObjectURL(previaPrincipal)
+    }
+  }, [previaPrincipal])
+
+  const previasGaleria = useMemo(
+    () => fotosGaleria.map((foto) => URL.createObjectURL(foto)),
+    [fotosGaleria],
+  )
+  useEffect(() => {
+    return () => previasGaleria.forEach((url) => URL.revokeObjectURL(url))
+  }, [previasGaleria])
+
+  // Fecha os modais com a tecla Escape.
+  useEffect(() => {
+    if (!cadastroAberto && !estabelecimentoSelecionado) return
+    function aoTeclar(event) {
+      if (event.key !== 'Escape') return
+      if (cadastroAberto) {
+        setCadastroAberto(false)
+        setEstabelecimentoEditando(null)
+        setCategoriaFormulario('')
+        setSubcategoriaFormulario('')
+        setLatitudeFormulario('')
+        setLongitudeFormulario('')
+        setStatusLocalizacaoFormulario({ tipo: 'inativo', mensagem: '' })
+        setFotoPrincipal(null)
+        setFotosGaleria([])
+      } else {
+        setEstabelecimentoSelecionado(null)
+      }
+    }
+    document.addEventListener('keydown', aoTeclar)
+    return () => document.removeEventListener('keydown', aoTeclar)
+  }, [cadastroAberto, estabelecimentoSelecionado])
 
   useEffect(() => {
     let cancelado = false
@@ -180,24 +406,210 @@ function App() {
     }
   }, [listaEstabelecimentos])
 
-  const resultados = useMemo(() => {
-    return listaEstabelecimentos.filter((item) => {
-      const correspondeBusca =
-        `${item.nome} ${item.categoria} ${item.subcategoria ?? ''} ${item.descricao}`
-          .toLowerCase()
-          .includes(busca.toLowerCase())
+  const bairros = useMemo(() => {
+    const nomes = listaEstabelecimentos
+      .map((item) => item.bairro?.trim())
+      .filter(Boolean)
+    return [...new Set(nomes)].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+  }, [listaEstabelecimentos])
 
+  const resultados = useMemo(() => {
+    const termo = normalizarTexto(busca.trim())
+    const raio = raioKm === '' ? null : Number(raioKm)
+    const filtrados = listaEstabelecimentos
+      .map((item) => ({
+        ...item,
+        // Distância até a pessoa, quando a localização está ativa e o
+        // comércio tem coordenadas. Senão fica null.
+        distancia: localizacaoUsuario
+          ? distanciaKm(localizacaoUsuario, item)
+          : null,
+      }))
+      .filter((item) => {
+      const textoBuscavel = normalizarTexto(
+        [
+          item.nome,
+          item.categoria,
+          item.subcategoria,
+          item.descricao,
+          item.bairro,
+          item.local,
+          item.endereco,
+        ]
+          .filter(Boolean)
+          .join(' '),
+      )
+      const correspondeBusca = !termo || textoBuscavel.includes(termo)
       const correspondeCategoria =
         categoriaSelecionada === 'Todos' ||
         item.categoria === categoriaSelecionada
-
       const correspondeSubcategoria =
         !subcategoriaSelecionada ||
         item.subcategoria === subcategoriaSelecionada
+      const correspondeBairro =
+        !bairroSelecionado || item.bairro === bairroSelecionado
+      const correspondeFavorito =
+        !somenteFavoritos || favoritos.includes(item.id)
 
-      return correspondeBusca && correspondeCategoria && correspondeSubcategoria
+        // Com um raio escolhido, só entra quem tem coordenadas e está
+        // dentro dele. Sem raio, quem não tem localização cadastrada
+        // continua aparecendo (no fim da lista, na ordenação "Mais perto").
+        const correspondeRaio =
+          !localizacaoUsuario ||
+          raio === null ||
+          (item.distancia !== null && item.distancia <= raio)
+
+        return (
+          correspondeBusca &&
+          correspondeCategoria &&
+          correspondeSubcategoria &&
+          correspondeBairro &&
+          correspondeFavorito &&
+          correspondeRaio
+        )
+      })
+
+    if (ordenacao === 'perto' && localizacaoUsuario) {
+      return [...filtrados].sort((a, b) => {
+        if (a.distancia === null && b.distancia === null) {
+          return a.nome.localeCompare(b.nome, 'pt-BR')
+        }
+        if (a.distancia === null) return 1
+        if (b.distancia === null) return -1
+        return a.distancia - b.distancia
+      })
+    }
+    if (ordenacao === 'nome') {
+      return [...filtrados].sort((a, b) =>
+        a.nome.localeCompare(b.nome, 'pt-BR'),
+      )
+    }
+    if (ordenacao === 'nota') {
+      const notaNumerica = (item) => parseFloat(item.nota) || 0
+      return [...filtrados].sort((a, b) => notaNumerica(b) - notaNumerica(a))
+    }
+    return filtrados
+  }, [
+    listaEstabelecimentos,
+    busca,
+    categoriaSelecionada,
+    subcategoriaSelecionada,
+    bairroSelecionado,
+    somenteFavoritos,
+    favoritos,
+    ordenacao,
+    localizacaoUsuario,
+    raioKm,
+  ])
+
+  function limparFiltros() {
+    setBusca('')
+    setCategoriaSelecionada('Todos')
+    setSubcategoriaSelecionada('')
+    setBairroSelecionado('')
+    setSomenteFavoritos(false)
+    setRaioKm('')
+    setOrdenacao('recomendados')
+  }
+
+  // "Perto de mim": só pede a localização quando a pessoa clica no botão.
+  async function ativarPertoDeMim(irParaResultados = false) {
+    setStatusLocalizacao({
+      tipo: 'buscando',
+      mensagem: 'Buscando sua localização…',
     })
-  }, [listaEstabelecimentos, busca, categoriaSelecionada, subcategoriaSelecionada])
+    try {
+      const localizacao = await obterLocalizacaoAtual()
+      setLocalizacaoUsuario(localizacao)
+      setStatusLocalizacao({
+        tipo: 'ativo',
+        mensagem:
+          'Localização ativada. Mostrando primeiro os comércios mais perto de você.',
+      })
+      setOrdenacao('perto')
+      if (irParaResultados) {
+        document
+          .getElementById('explorar')
+          ?.scrollIntoView({ behavior: 'smooth' })
+      }
+    } catch (erro) {
+      setLocalizacaoUsuario(null)
+      setStatusLocalizacao({ tipo: 'erro', mensagem: erro.message })
+    }
+  }
+
+  function desativarPertoDeMim() {
+    setLocalizacaoUsuario(null)
+    setStatusLocalizacao({ tipo: 'inativo', mensagem: '' })
+    setRaioKm('')
+    setOrdenacao((atual) => (atual === 'perto' ? 'recomendados' : atual))
+  }
+
+  // Botão "Usar minha localização atual" do formulário do comerciante.
+  async function usarLocalizacaoNoFormulario() {
+    setStatusLocalizacaoFormulario({
+      tipo: 'buscando',
+      mensagem: 'Buscando sua localização…',
+    })
+    try {
+      const localizacao = await obterLocalizacaoAtual()
+      setLatitudeFormulario(String(localizacao.latitude))
+      setLongitudeFormulario(String(localizacao.longitude))
+      setStatusLocalizacaoFormulario({
+        tipo: 'ativo',
+        mensagem:
+          'Localização preenchida. Confira se você está no endereço do comércio antes de salvar.',
+      })
+    } catch (erro) {
+      setStatusLocalizacaoFormulario({ tipo: 'erro', mensagem: erro.message })
+    }
+  }
+
+  function abrirNovoCadastro() {
+    setEstabelecimentoEditando(null)
+    setCategoriaFormulario('')
+    setSubcategoriaFormulario('')
+    setLatitudeFormulario('')
+    setLongitudeFormulario('')
+    setStatusLocalizacaoFormulario({ tipo: 'inativo', mensagem: '' })
+    setFotoPrincipal(null)
+    setFotosGaleria([])
+    setMenuAberto(false)
+    setCadastroAberto(true)
+  }
+
+  function fecharCadastro() {
+    setCadastroAberto(false)
+    setEstabelecimentoEditando(null)
+    setCategoriaFormulario('')
+    setSubcategoriaFormulario('')
+    setLatitudeFormulario('')
+    setLongitudeFormulario('')
+    setStatusLocalizacaoFormulario({ tipo: 'inativo', mensagem: '' })
+    setFotoPrincipal(null)
+    setFotosGaleria([])
+  }
+
+  function abrirEdicao(item) {
+    setEstabelecimentoEditando(item)
+    setCategoriaFormulario(item.categoria ?? '')
+    setSubcategoriaFormulario(item.subcategoria ?? '')
+    setLatitudeFormulario(
+      item.latitude === null || item.latitude === undefined
+        ? ''
+        : String(item.latitude),
+    )
+    setLongitudeFormulario(
+      item.longitude === null || item.longitude === undefined
+        ? ''
+        : String(item.longitude),
+    )
+    setStatusLocalizacaoFormulario({ tipo: 'inativo', mensagem: '' })
+    setFotoPrincipal(null)
+    setFotosGaleria([])
+    setEstabelecimentoSelecionado(null)
+    setCadastroAberto(true)
+  }
 
   const estabelecimentosVitrine = useMemo(() => {
     return listaEstabelecimentos
@@ -247,6 +659,34 @@ function App() {
   async function cadastrarEstabelecimento(event) {
     event.preventDefault()
 
+    // Latitude/longitude são opcionais, mas precisam vir juntas e
+    // dentro das faixas válidas. Sem coordenadas o comércio continua
+    // aparecendo na busca, só não entra no "Perto de mim" com raio.
+    const latitudeTexto = latitudeFormulario.trim()
+    const longitudeTexto = longitudeFormulario.trim()
+    let latitude = null
+    let longitude = null
+    if (latitudeTexto !== '' || longitudeTexto !== '') {
+      latitude = converterCoordenada(latitudeTexto)
+      longitude = converterCoordenada(longitudeTexto)
+      if (latitudeTexto === '' || longitudeTexto === '') {
+        setStatusLocalizacaoFormulario({
+          tipo: 'erro',
+          mensagem:
+            'Preencha latitude e longitude juntas, ou deixe as duas vazias.',
+        })
+        return
+      }
+      if (!coordenadasValidas(latitude, longitude)) {
+        setStatusLocalizacaoFormulario({
+          tipo: 'erro',
+          mensagem:
+            'Coordenadas inválidas. A latitude deve estar entre -90 e 90 e a longitude entre -180 e 180. Exemplo de Russas: latitude -4.9397, longitude -37.9750.',
+        })
+        return
+      }
+    }
+
     try {
       const formulario = event.currentTarget
       const dados = new FormData(formulario)
@@ -280,10 +720,13 @@ function App() {
         categoria: dados.get('categoria'),
         subcategoria: dados.get('subcategoria'),
         descricao: dados.get('descricao').trim(),
+        bairro: dados.get('bairro').trim(),
         local: dados.get('local').trim(),
         endereco: dados.get('endereco').trim(),
         horario: dados.get('horario').trim(),
         telefone,
+        latitude,
+        longitude,
         instagram: dados.get('instagram').trim(),
         site: dados.get('site').trim(),
         facebook: dados.get('facebook').trim(),
@@ -313,10 +756,7 @@ function App() {
         setListaEstabelecimentos((atuais) => [...atuais, novoEstabelecimento])
       }
 
-      setFotoPrincipal(null)
-      setFotosGaleria([])
-      setCadastroAberto(false)
-      setEstabelecimentoEditando(null)
+      fecharCadastro()
     } catch (erro) {
       console.error('Erro ao salvar imagens:', erro)
       alert('Não foi possível salvar as imagens. Tente novamente.')
@@ -330,19 +770,32 @@ function App() {
           <span>Perto<span className="marca-destaque">Daqui</span></span>
         </a>
 
-        <nav className="navegacao">
-          <a className="nav-ativo" href="#inicio">Início</a>
-          <a href="#explorar">Explorar</a>
-          <a href="#sobre">Sobre nós</a>
+        <nav
+          id="navegacao-principal"
+          className={`navegacao ${menuAberto ? 'navegacao-aberta' : ''}`}
+        >
+          <a className="nav-ativo" href="#inicio" onClick={() => setMenuAberto(false)}>Início</a>
+          <a href="#explorar" onClick={() => setMenuAberto(false)}>Explorar</a>
+          <a href="#sobre" onClick={() => setMenuAberto(false)}>Sobre nós</a>
+          <button type="button" className="nav-divulgar" onClick={abrirNovoCadastro}>
+            <Store size={16} /> Divulgar meu negócio
+          </button>
         </nav>
 
         <div className="acoes-topo">
-          <button className="botao-anunciar" onClick={() => setCadastroAberto(true)}>
+          <button className="botao-anunciar" onClick={abrirNovoCadastro}>
             <Store size={17} />
             Divulgar meu negócio
           </button>
-          <button className="botao-menu" aria-label="Abrir menu">
-            <Menu size={22} />
+          <button
+            type="button"
+            className="botao-menu"
+            aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'}
+            aria-expanded={menuAberto}
+            aria-controls="navegacao-principal"
+            onClick={() => setMenuAberto((aberto) => !aberto)}
+          >
+            {menuAberto ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </header>
@@ -431,10 +884,15 @@ function App() {
             <div className="localizacao">
               <MapPin size={16} />
               <span>Você está explorando:</span>
-              <button className="cidade-selecionada">
-                Russas, Ceará <ChevronDown size={15} />
-              </button>
+              <span className="cidade-selecionada">Russas, Ceará</span>
             </div>
+
+            <ControlePertoDeMim
+              status={statusLocalizacao}
+              localizacaoAtiva={Boolean(localizacaoUsuario)}
+              aoAtivar={() => ativarPertoDeMim(true)}
+              aoDesativar={desativarPertoDeMim}
+            />
           </div>
 
           <div className="hero-visual">
@@ -504,7 +962,7 @@ function App() {
               <h2>O que você procura hoje?</h2>
               <p>Descubra estabelecimentos e serviços perto de você.</p>
             </div>
-            <button className="ver-todos">
+            <button type="button" className="ver-todos" onClick={limparFiltros}>
               Ver todos <ArrowRight size={17} />
             </button>
           </div>
@@ -523,26 +981,100 @@ function App() {
                 {nome}
               </button>
             ))}
-            <button className="filtro">
+            <button
+              type="button"
+              className={`filtro ${filtrosAbertos ? 'filtro-ativo' : ''}`}
+              aria-expanded={filtrosAbertos}
+              onClick={() => setFiltrosAbertos((aberto) => !aberto)}
+            >
               <SlidersHorizontal size={17} /> Filtros
             </button>
           </div>
 
-          {categoriaSelecionada !== 'Todos' && (
-            <div className="filtro-subcategoria">
-              <label htmlFor="filtro-subcategoria">Refinar por tipo de negócio</label>
-              <select
-                id="filtro-subcategoria"
-                value={subcategoriaSelecionada}
-                onChange={(event) => setSubcategoriaSelecionada(event.target.value)}
-              >
-                <option value="">Todos os tipos</option>
-                {(subcategoriasPorCategoria[categoriaSelecionada] ?? []).map((subcategoria) => (
-                  <option key={subcategoria} value={subcategoria}>
-                    {subcategoria}
+          {filtrosAbertos && (
+            <div className="painel-filtros">
+              <div className="filtro-subcategoria">
+                <label htmlFor="filtro-bairro">Bairro</label>
+                <select
+                  id="filtro-bairro"
+                  value={bairroSelecionado}
+                  onChange={(event) => setBairroSelecionado(event.target.value)}
+                >
+                  <option value="">Todos os bairros</option>
+                  {bairros.map((bairro) => (
+                    <option key={bairro} value={bairro}>
+                      {bairro}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="filtro-subcategoria">
+                <label htmlFor="filtro-subcategoria">Tipo de negócio</label>
+                <select
+                  id="filtro-subcategoria"
+                  value={subcategoriaSelecionada}
+                  onChange={(event) => setSubcategoriaSelecionada(event.target.value)}
+                  disabled={categoriaSelecionada === 'Todos'}
+                >
+                  <option value="">
+                    {categoriaSelecionada === 'Todos'
+                      ? 'Escolha uma categoria primeiro'
+                      : 'Todos os tipos'}
                   </option>
-                ))}
-              </select>
+                  {(subcategoriasPorCategoria[categoriaSelecionada] ?? []).map((subcategoria) => (
+                    <option key={subcategoria} value={subcategoria}>
+                      {subcategoria}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="filtro-perto-de-mim">
+                <ControlePertoDeMim
+                  status={statusLocalizacao}
+                  localizacaoAtiva={Boolean(localizacaoUsuario)}
+                  aoAtivar={() => ativarPertoDeMim(false)}
+                  aoDesativar={desativarPertoDeMim}
+                  anunciarStatus={false}
+                />
+                <div className="filtro-subcategoria">
+                  <label htmlFor="filtro-raio">Distância de você</label>
+                  <select
+                    id="filtro-raio"
+                    value={raioKm}
+                    disabled={!localizacaoUsuario}
+                    onChange={(event) => setRaioKm(event.target.value)}
+                  >
+                    {opcoesRaio.map((opcao) => (
+                      <option key={opcao.valor || 'qualquer'} value={opcao.valor}>
+                        {opcao.rotulo}
+                      </option>
+                    ))}
+                  </select>
+                  {!localizacaoUsuario && (
+                    <span className="ajuda-filtro-raio">
+                      Ative o “Perto de mim” para filtrar por distância.
+                    </span>
+                  )}
+                  {localizacaoUsuario && raioKm !== '' && (
+                    <span className="ajuda-filtro-raio">
+                      Comércios sem localização cadastrada não entram neste
+                      raio.
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className={`filtro-favoritos ${somenteFavoritos ? 'filtro-favoritos-ativo' : ''}`}
+                aria-pressed={somenteFavoritos}
+                onClick={() => setSomenteFavoritos((atual) => !atual)}
+              >
+                <Heart size={16} fill={somenteFavoritos ? 'currentColor' : 'none'} />
+                Só favoritos ({favoritos.length})
+              </button>
             </div>
           )}
 
@@ -550,8 +1082,31 @@ function App() {
             <div>
               <h3>Descobertas para você</h3>
               <span>{resultados.length} estabelecimentos encontrados</span>
+              {localizacaoUsuario && ordenacao === 'perto' && (
+                <span className="nota-proximidade">
+                  {raioKm === ''
+                    ? 'Do mais perto para o mais longe. Comércios sem localização cadastrada aparecem no fim.'
+                    : `Mostrando só comércios com localização cadastrada a até ${raioKm} km de você.`}
+                </span>
+              )}
             </div>
-            <button className="ordenar">Recomendados <ChevronDown size={16} /></button>
+            <button
+              type="button"
+              className="ordenar"
+              aria-label="Mudar a ordenação dos resultados"
+              onClick={() =>
+                setOrdenacao((atual) => {
+                  if (atual === 'recomendados') return 'nome'
+                  if (atual === 'nome') return 'nota'
+                  if (atual === 'nota') {
+                    return localizacaoUsuario ? 'perto' : 'recomendados'
+                  }
+                  return 'recomendados'
+                })
+              }
+            >
+              {rotulosOrdenacao[ordenacao]} <ChevronDown size={16} />
+            </button>
           </div>
 
           <div className="grade-estabelecimentos">
@@ -563,7 +1118,8 @@ function App() {
                   <button
                     className={`favorito ${favoritos.includes(item.id) ? 'favorito-ativo' : ''}`}
                     onClick={() => alternarFavorito(item.id)}
-                    aria-label="Adicionar aos favoritos"
+                    aria-label={favoritos.includes(item.id) ? `Remover ${item.nome} dos favoritos` : `Adicionar ${item.nome} aos favoritos`}
+                    aria-pressed={favoritos.includes(item.id)}
                   >
                     <Heart size={19} fill={favoritos.includes(item.id) ? 'currentColor' : 'none'} />
                   </button>
@@ -579,15 +1135,46 @@ function App() {
                     <span className="nota"><Star size={14} fill="currentColor" /> {item.nota}</span>
                   </div>
                   <p>{item.descricao}</p>
+                  {localizacaoUsuario &&
+                    (item.distancia !== null ? (
+                      <span className="card-distancia">
+                        <Navigation size={14} /> {formatarDistancia(item.distancia)}
+                      </span>
+                    ) : (
+                      <span className="card-sem-localizacao">
+                        Sem localização cadastrada
+                      </span>
+                    ))}
                   <div className="card-rodape">
-                    <span><MapPin size={15} /> {item.local}</span>
+                    <a
+                      className="card-endereco-link"
+                      href={linkComoChegar(item, localizacaoUsuario)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Como chegar em ${item.nome} pelo Google Maps`}
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <MapPin size={15} />
+                      {item.bairro ? `${item.bairro}, Russas` : item.local}
+                    </a>
                     <button aria-label={`Ver ${item.nome}`} onClick={() => setEstabelecimentoSelecionado(item)}><ArrowUpRight size={19} /></button>
                   </div>
                 </div>
               </article>
             ))}
             {resultados.length === 0 && (
-              <p className="sem-resultados">Nenhum estabelecimento encontrado. Tente outra busca.</p>
+              <div className="sem-resultados">
+                <p>
+                  {somenteFavoritos && favoritos.length === 0
+                    ? 'Você ainda não tem favoritos. Toque no coração de um estabelecimento para guardar ele aqui.'
+                    : localizacaoUsuario && raioKm !== ''
+                      ? `Nenhum comércio com localização cadastrada a até ${raioKm} km de você com esses filtros. Tente aumentar a distância ou limpar os filtros.`
+                      : 'Nenhum estabelecimento encontrado com esses filtros.'}
+                </p>
+                <button type="button" className="botao-limpar-filtros" onClick={limparFiltros}>
+                  Limpar filtros e ver todos
+                </button>
+              </div>
             )}
           </div>
         </section>
@@ -599,12 +1186,12 @@ function App() {
             <h2>Seu negócio merece ser descoberto.</h2>
             <p>Faça parte da plataforma que aproxima pessoas e negócios da região.</p>
           </div>
-          <button onClick={() => setCadastroAberto(true)}>Quero divulgar meu negócio <ArrowRight size={18} /></button>
+          <button onClick={abrirNovoCadastro}>Quero divulgar meu negócio <ArrowRight size={18} /></button>
         </section>
       </main>
 
       {cadastroAberto && (
-        <div className="modal-fundo" onClick={() => setCadastroAberto(false)}>
+        <div className="modal-fundo" onClick={fecharCadastro}>
           <section
             className="modal-detalhes formulario-cadastro"
             onClick={(event) => event.stopPropagation()}
@@ -612,7 +1199,7 @@ function App() {
             <button
               className="modal-fechar"
               type="button"
-              onClick={() => setCadastroAberto(false)}
+              onClick={fecharCadastro}
               aria-label="Fechar cadastro"
             >
               ×
@@ -623,7 +1210,11 @@ function App() {
               <h2>{estabelecimentoEditando ? "Editar estabelecimento" : "Cadastre seu estabelecimento"}</h2>
               <p>{estabelecimentoEditando ? "Atualize as informações do seu negócio." : "Preencha as informações para apresentar seu negócio na plataforma."}</p>
 
-              <form className="formulario-estabelecimento" onSubmit={cadastrarEstabelecimento}>
+              <form
+                key={estabelecimentoEditando?.id ?? 'novo'}
+                className="formulario-estabelecimento"
+                onSubmit={cadastrarEstabelecimento}
+              >
                 <label>Nome do estabelecimento
                   <input name="nome" required maxLength="80" defaultValue={estabelecimentoEditando?.nome ?? ""} placeholder="Ex.: Restaurante Central" />
                 </label>
@@ -668,6 +1259,10 @@ function App() {
                   <textarea name="descricao" required maxLength="300" defaultValue={estabelecimentoEditando?.descricao ?? ""} placeholder="Conte um pouco sobre seu negócio." />
                 </label>
 
+                <label>Bairro
+                  <input name="bairro" required defaultValue={estabelecimentoEditando?.bairro ?? ""} placeholder="Ex.: Centro" />
+                </label>
+
                 <label>Localização
                   <input name="local" required defaultValue={estabelecimentoEditando?.local ?? ""} placeholder="Ex.: Centro, Russas" />
                 </label>
@@ -675,6 +1270,74 @@ function App() {
                 <label>Endereço completo
                   <input name="endereco" required defaultValue={estabelecimentoEditando?.endereco ?? ""} placeholder="Rua, número e bairro" />
                 </label>
+
+                <div className="secao-localizacao-mapa">
+                  <span className="titulo-localizacao-mapa">
+                    Localização no mapa (opcional, mas recomendado)
+                  </span>
+                  <p className="ajuda-localizacao-mapa">
+                    Com latitude e longitude, seu comércio aparece na busca
+                    “Perto de mim” e no botão “Como chegar”. O jeito mais
+                    fácil: estando no endereço do comércio, toque no botão
+                    abaixo.
+                  </p>
+                  <button
+                    type="button"
+                    className="botao-usar-localizacao"
+                    disabled={statusLocalizacaoFormulario.tipo === 'buscando'}
+                    onClick={usarLocalizacaoNoFormulario}
+                  >
+                    <LocateFixed size={16} />
+                    {statusLocalizacaoFormulario.tipo === 'buscando'
+                      ? 'Buscando localização…'
+                      : 'Usar minha localização atual'}
+                  </button>
+                  <div className="campos-coordenadas">
+                    <label>Latitude
+                      <input
+                        name="latitude"
+                        type="number"
+                        inputMode="decimal"
+                        step="any"
+                        min="-90"
+                        max="90"
+                        value={latitudeFormulario}
+                        onChange={(event) =>
+                          setLatitudeFormulario(event.target.value)
+                        }
+                        placeholder="Ex.: -4.9397"
+                      />
+                    </label>
+                    <label>Longitude
+                      <input
+                        name="longitude"
+                        type="number"
+                        inputMode="decimal"
+                        step="any"
+                        min="-180"
+                        max="180"
+                        value={longitudeFormulario}
+                        onChange={(event) =>
+                          setLongitudeFormulario(event.target.value)
+                        }
+                        placeholder="Ex.: -37.9750"
+                      />
+                    </label>
+                  </div>
+                  {statusLocalizacaoFormulario.mensagem && (
+                    <p
+                      className={`status-localizacao-formulario status-localizacao-${statusLocalizacaoFormulario.tipo}`}
+                      aria-live="polite"
+                      role={
+                        statusLocalizacaoFormulario.tipo === 'erro'
+                          ? 'alert'
+                          : undefined
+                      }
+                    >
+                      {statusLocalizacaoFormulario.mensagem}
+                    </p>
+                  )}
+                </div>
 
                 <label>Horário de funcionamento
                   <input name="horario" required defaultValue={estabelecimentoEditando?.horario ?? ""} placeholder="Ex.: Segunda a sábado, 8h às 18h" />
@@ -691,9 +1354,9 @@ function App() {
                     accept="image/*"
                     onChange={(event) => setFotoPrincipal(event.target.files[0] ?? null)}
                   />
-                  {fotoPrincipal && (
+                  {previaPrincipal && (
                     <img
-                      src={URL.createObjectURL(fotoPrincipal)}
+                      src={previaPrincipal}
                       alt="Prévia da foto principal"
                       className="previa-imagem"
                     />
@@ -727,12 +1390,12 @@ function App() {
                       multiple
                       onChange={(event) => setFotosGaleria(Array.from(event.target.files))}
                     />
-                    {fotosGaleria.length > 0 && (
+                    {previasGaleria.length > 0 && (
                       <div className="previa-galeria">
-                        {fotosGaleria.map((foto, indice) => (
+                        {previasGaleria.map((url, indice) => (
                           <img
-                            key={`${foto.name}-${indice}`}
-                            src={URL.createObjectURL(foto)}
+                            key={url}
+                            src={url}
                             alt={`Prévia da foto ${indice + 1}`}
                             className="previa-imagem"
                           />
@@ -742,6 +1405,9 @@ function App() {
                   </label>
                 </div>
 
+                <button className="botao-cancelar-formulario" type="button" onClick={fecharCadastro}>
+                  Cancelar
+                </button>
                 <button className="modal-whatsapp" type="submit">
                   {estabelecimentoEditando ? "Salvar alterações" : "Cadastrar estabelecimento"}
                 </button>
@@ -789,8 +1455,40 @@ function App() {
               <div className="modal-informacoes">
                 <div>
                   <MapPin size={19} />
-                  <span>{estabelecimentoSelecionado.endereco || estabelecimentoSelecionado.local}</span>
+                  <a
+                    className="modal-endereco-link"
+                    href={linkComoChegar(
+                      estabelecimentoSelecionado,
+                      localizacaoUsuario,
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Como chegar em ${estabelecimentoSelecionado.nome} pelo Google Maps`}
+                  >
+                    {estabelecimentoSelecionado.endereco ||
+                      estabelecimentoSelecionado.local}
+                  </a>
                 </div>
+                {localizacaoUsuario &&
+                  (distanciaKm(localizacaoUsuario, estabelecimentoSelecionado) !==
+                  null ? (
+                    <div>
+                      <Navigation size={19} />
+                      <span>
+                        {formatarDistancia(
+                          distanciaKm(
+                            localizacaoUsuario,
+                            estabelecimentoSelecionado,
+                          ),
+                        )}
+                      </span>
+                    </div>
+                  ) : (
+                    <div>
+                      <Navigation size={19} />
+                      <span>Sem localização cadastrada</span>
+                    </div>
+                  ))}
 
                 <div>
                   <Store size={19} />
@@ -804,16 +1502,16 @@ function App() {
                 estabelecimentoSelecionado.tiktok) && (
                 <div className="modal-redes-sociais">
                   {estabelecimentoSelecionado.instagram && (
-                    <a href={estabelecimentoSelecionado.instagram} target="_blank" rel="noopener noreferrer" title="Instagram">??</a>
+                    <a href={estabelecimentoSelecionado.instagram} target="_blank" rel="noopener noreferrer" title="Instagram">Instagram</a>
                   )}
                   {estabelecimentoSelecionado.site && (
-                    <a href={estabelecimentoSelecionado.site} target="_blank" rel="noopener noreferrer" title="Site">??</a>
+                    <a href={estabelecimentoSelecionado.site} target="_blank" rel="noopener noreferrer" title="Site">Site</a>
                   )}
                   {estabelecimentoSelecionado.facebook && (
-                    <a href={estabelecimentoSelecionado.facebook} target="_blank" rel="noopener noreferrer" title="Facebook">??</a>
+                    <a href={estabelecimentoSelecionado.facebook} target="_blank" rel="noopener noreferrer" title="Facebook">Facebook</a>
                   )}
                   {estabelecimentoSelecionado.tiktok && (
-                    <a href={estabelecimentoSelecionado.tiktok} target="_blank" rel="noopener noreferrer" title="TikTok">??</a>
+                    <a href={estabelecimentoSelecionado.tiktok} target="_blank" rel="noopener noreferrer" title="TikTok">TikTok</a>
                   )}
                 </div>
               )}
@@ -847,19 +1545,28 @@ function App() {
                 type="button"
                 title="Editar informações"
                 aria-label="Editar informações"
-                onClick={() => {
-                  setEstabelecimentoEditando(estabelecimentoSelecionado)
-                  setEstabelecimentoSelecionado(null)
-                  setCadastroAberto(true)
-                }}
+                onClick={() => abrirEdicao(estabelecimentoSelecionado)}
               >
                 <Pencil size={16} />
               </button>
 
+              <a
+                className="modal-como-chegar"
+                href={linkComoChegar(
+                  estabelecimentoSelecionado,
+                  localizacaoUsuario,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Como chegar em ${estabelecimentoSelecionado.nome} pelo Google Maps`}
+              >
+                <Navigation size={18} /> Como chegar
+              </a>
+
               {estabelecimentoSelecionado.telefone ? (
                 <a
                   className="modal-whatsapp"
-                  href={`https://wa.me/${estabelecimentoSelecionado.telefone.replace(/\D/g, '')}`}
+                  href={`https://wa.me/${estabelecimentoSelecionado.telefone.replace(/\D/g, '')}?text=${encodeURIComponent(`Olá! Encontrei ${estabelecimentoSelecionado.nome} no PertoDaqui e gostaria de mais informações.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
