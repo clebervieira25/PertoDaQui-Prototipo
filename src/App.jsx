@@ -136,19 +136,19 @@ const anuncios = [
     id: 1,
     titulo: 'Seu negócio merece ser encontrado',
     descricao: 'Divulgue sua empresa e fique mais perto de quem procura seus serviços.',
-    imagem: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900',
+    imagem: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1920',
   },
   {
     id: 2,
     titulo: 'Descubra novos sabores na cidade',
     descricao: 'Conheça lugares especiais e encontre novas experiências perto de você.',
-    imagem: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=900',
+    imagem: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1920',
   },
   {
     id: 3,
     titulo: 'Valorize os negócios locais',
     descricao: 'Encontre lojas, profissionais e serviços que fazem parte da sua região.',
-    imagem: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=900',
+    imagem: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1920',
   },
 ]
 
@@ -710,6 +710,15 @@ function App() {
     listaEstabelecimentos.some((item) => item.id === id),
   )
 
+  // Logo e "Início": volta de imediato para o topo (onde ficam as
+  // vitrines de publicidade), sem animação suave e sem recarregar.
+  function voltarAoTopo(event) {
+    event.preventDefault()
+    setMenuAberto(false)
+    window.history.replaceState(null, '', '#inicio')
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }
+
   function limparFiltros() {
     setBusca('')
     setCategoriaSelecionada('Todos')
@@ -856,7 +865,7 @@ function App() {
       .filter((item) => item && !idsComFotoReal.has(String(item.id)))
       .map((item) => ({
         ...item,
-        imagemSrc: imagemIlustrativa(item, 1100),
+        imagemSrc: imagemIlustrativa(item, 1600),
         demonstracao: true,
       }))
 
@@ -994,7 +1003,7 @@ function App() {
   return (
     <div className="site">
       <header className="topbar">
-        <a className="marca" href="#inicio">
+        <a className="marca" href="#inicio" onClick={voltarAoTopo} aria-label="PertoDaqui — voltar ao início">
           <span className="marca-simbolo"><MapPin size={23} /></span>
           <span>Perto<span className="marca-destaque">Daqui</span></span>
         </a>
@@ -1003,7 +1012,7 @@ function App() {
           id="navegacao-principal"
           className={`navegacao ${menuAberto ? 'navegacao-aberta' : ''}`}
         >
-          <a className="nav-ativo" href="#inicio" onClick={() => setMenuAberto(false)}>Início</a>
+          <a className="nav-ativo" href="#inicio" onClick={voltarAoTopo}>Início</a>
           <a href="#explorar" onClick={() => setMenuAberto(false)}>Explorar</a>
           <a href="#sobre" onClick={() => setMenuAberto(false)}>Sobre nós</a>
           <button type="button" className="nav-divulgar" onClick={abrirNovoCadastro}>
@@ -1031,44 +1040,51 @@ function App() {
 
       <section className="anuncios-destaque" aria-label="Anúncios demonstrativos">
         <div className="anuncios-container">
-
           <div className="anuncio-imagem">
             <img
               src={anuncios[indiceAnuncio].imagem}
               alt={anuncios[indiceAnuncio].titulo}
             />
           </div>
-        </div>
 
-        <div className="anuncio-controles">
-          <button
-            type="button"
-            className="anuncio-seta"
-            aria-label="Anúncio anterior"
-            onClick={() => setIndiceAnuncio((atual) => (atual - 1 + anuncios.length) % anuncios.length)}
-          >
-            ‹
-          </button>
+          <div className="anuncio-conteudo">
+            <span className="anuncio-selo">
+              <Sparkles size={14} /> Anúncio
+            </span>
+            <h2>{anuncios[indiceAnuncio].titulo}</h2>
+            <p>{anuncios[indiceAnuncio].descricao}</p>
+          </div>
 
-          {anuncios.map((anuncio, indice) => (
+          <div className="anuncio-controles">
             <button
-              key={anuncio.id}
               type="button"
-              className={`anuncio-indicador ${indice === indiceAnuncio ? 'ativo' : ''}`}
-              aria-label={`Mostrar anúncio ${indice + 1}`}
-              aria-current={indice === indiceAnuncio ? 'true' : undefined}
-              onClick={() => setIndiceAnuncio(indice)}
-            />
-          ))}
+              className="anuncio-seta"
+              aria-label="Anúncio anterior"
+              onClick={() => setIndiceAnuncio((atual) => (atual - 1 + anuncios.length) % anuncios.length)}
+            >
+              ‹
+            </button>
 
-          <button
-            type="button"
-            className="anuncio-seta"
-            aria-label="Próximo anúncio"
-            onClick={() => setIndiceAnuncio((atual) => (atual + 1) % anuncios.length)}
-          >
-            ›
-          </button>
+            {anuncios.map((anuncio, indice) => (
+              <button
+                key={anuncio.id}
+                type="button"
+                className={`anuncio-indicador ${indice === indiceAnuncio ? 'ativo' : ''}`}
+                aria-label={`Mostrar anúncio ${indice + 1}`}
+                aria-current={indice === indiceAnuncio ? 'true' : undefined}
+                onClick={() => setIndiceAnuncio(indice)}
+              />
+            ))}
+
+            <button
+              type="button"
+              className="anuncio-seta"
+              aria-label="Próximo anúncio"
+              onClick={() => setIndiceAnuncio((atual) => (atual + 1) % anuncios.length)}
+            >
+              ›
+            </button>
+          </div>
         </div>
       </section>
 
@@ -1137,7 +1153,7 @@ function App() {
               aria-label={estabelecimentoVitrine ? `Ver perfil de ${estabelecimentoVitrine.nome}` : "Conheça os estabelecimentos da sua cidade"}
             >
               <img
-                src={estabelecimentoVitrine?.imagemSrc || "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1100"}
+                src={estabelecimentoVitrine?.imagemSrc || "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600"}
                 alt={estabelecimentoVitrine ? estabelecimentoVitrine.nome : "Ambiente de estabelecimento local"}
               />
             </button>
@@ -1918,7 +1934,7 @@ function App() {
       )}
 
       <footer className="rodape">
-        <a className="marca" href="#inicio">
+        <a className="marca" href="#inicio" onClick={voltarAoTopo} aria-label="PertoDaqui — voltar ao início">
           <span className="marca-simbolo"><MapPin size={21} /></span>
           <span>Perto<span className="marca-destaque">Daqui</span></span>
         </a>
