@@ -151,6 +151,110 @@ const anuncios = [
   },
 ]
 
+// Imagens ilustrativas por categoria/subcategoria (Unsplash), usadas
+// só quando o comércio ainda não tem foto real cadastrada. Elas são
+// exibidas sempre com o selo "Imagem ilustrativa", para ninguém
+// confundir com a foto verdadeira do lugar. Cada URL foi verificada
+// (HTTP 200) antes de entrar aqui; se alguma falhar no navegador, o
+// card volta para o placeholder com iniciais.
+const imagensIlustrativasPorCategoria = {
+  'Alimentação': '1517248135467-4c7edcad34c4',
+  'Comércio': '1441986300917-64674bd600d8',
+  'Beleza e estética': '1560066984-138dadb4c035',
+  'Saúde e bem-estar': '1666214280557-f1b5022eb634',
+  'Serviços': '1504148455328-c376907d081c',
+  'Educação': '1580582932707-520aed937b7b',
+  'Casa e construção': '1503387762-592deb58ef4e',
+  'Automotivo': '1486262715619-67b85e0b08d3',
+  'Pets e animais': '1548199973-03cce0bbc87b',
+  'Tecnologia': '1511707171634-5f897ff02aa9',
+  'Eventos e lazer': '1530103862676-de8c9debad1d',
+  'Profissionais': '1497366216548-37526070297c',
+}
+
+const imagensIlustrativasPorSubcategoria = {
+  Pizzaria: '1513104890138-7c749659a591',
+  Hamburgueria: '1568901346375-23c9450c58cd',
+  Lanchonete: '1555396273-367ea4eb4db5',
+  Cafeteria: '1501339847302-ac426a4a7cbb',
+  Padaria: '1509440159596-0249088772ff',
+  Doceria: '1551024506-0bccd828d307',
+  Sorveteria: '1563805042-7684c019e1cb',
+  'Açaíteria': '1490474418585-ba9bad8fd0ea',
+  Bar: '1514933651103-005eec06c04b',
+  Marmitaria: '1546069901-ba9599a7e63c',
+  'Loja de calçados': '1542291026-7eec264c27ff',
+  Mercado: '1542838132-92c53300491e',
+  Mercearia: '1542838132-92c53300491e',
+  'Eletrônicos': '1498049794561-7780e7231661',
+  'Móveis': '1555041469-a586c61ea9bc',
+  'Cosméticos': '1596462502278-27bfdc403348',
+  Papelaria: '1456735190827-d1262f71b8a3',
+  'Material esportivo': '1517649763962-0c623066013b',
+  'Ótica': '1511499767150-a48a237f0083',
+  'Artigos para bebê': '1519689680058-324335c77eba',
+  Barbearia: '1503951914875-452162b0f3f1',
+  Manicure: '1604654894610-df63bc536371',
+  'Estética': '1570172619644-dfd03ed5d881',
+  Odontologia: '1588776814546-1ffcf47267a5',
+  'Farmácia': '1585435557343-3b092031a831',
+  Academia: '1534438327276-14e5300c3a48',
+  'Nutrição': '1490645935967-10de6ba17061',
+  'Laboratório': '1579154204601-01588f351e67',
+  Eletricista: '1621905251189-08b45d6a269e',
+  Limpeza: '1581578731548-c64695cc6952',
+  'Produtos de limpeza': '1581578731548-c64695cc6952',
+  Costura: '1537832816519-689ad163238b',
+  'Transporte e mototáxi': '1558981403-c5f9899a28bc',
+  'Oficina de bicicletas': '1485965120184-e220f721d03e',
+  'Curso profissionalizante': '1522202176988-66273c2fd55f',
+  Universidade: '1541339907198-e08756dedf3f',
+  'Imobiliária': '1560518883-ce09059eeffa',
+  'Decoração': '1616486338812-3dadae4b4ace',
+  'Decoração de festas': '1530103862676-de8c9debad1d',
+  Pintura: '1562259949-e8e7689d7828',
+  'Energia solar': '1509391366360-2e959784a276',
+  'Lava-jato': '1520340356584-f9917d1eea6f',
+  'Autopeças': '1487754180451-c456f719a1fc',
+  'Posto de combustível': '1616401784845-180882ba9ba8',
+  'Concessionária e loja de veículos': '1502877338535-766e1452684a',
+  'Veterinária': '1629909613654-28e377c37b09',
+  'Agropecuária': '1500595046743-cd271d694d30',
+  'Marketing digital': '1460925895917-afdab827c52f',
+  'Design gráfico': '1561070791-2526d30994b5',
+  'Sistemas e aplicativos': '1555066931-4365d14bab8c',
+  'Internet e telecom': '1544197150-b99a580bb7a8',
+  Fotografia: '1516035069371-29a1b244cc32',
+  Buffet: '1555244162-803834f70033',
+  Turismo: '1566073771259-6a8506099945',
+  'Música e entretenimento': '1511671782779-c97d3d27a1d4',
+  Advocacia: '1589829545856-d10d557cf95f',
+  Contabilidade: '1554224155-6726b3ff858f',
+  'Banco e financeira': '1541354329998-f4d9a9f9297f',
+  'Lotérica': '1526304640581-d334cdbbf45e',
+}
+
+function imagemIlustrativa(item, largura = 800) {
+  const foto =
+    imagensIlustrativasPorSubcategoria[item.subcategoria] ??
+    imagensIlustrativasPorCategoria[item.categoria] ??
+    imagensIlustrativasPorCategoria['Comércio']
+  return `https://images.unsplash.com/photo-${foto}?w=${largura}`
+}
+
+// Destaques de demonstração da vitrine do hero: 5 comércios reais
+// importados, de categorias diferentes, para a vitrine rotacionar
+// enquanto nenhum comerciante cadastrou foto de verdade. São
+// exibidos com o selo "Destaque de demonstração" — não pagaram
+// destaque. Comércio cadastrado com foto real entra na frente.
+const idsDestaquesDemonstracao = [
+  'node/7165030125', // Donna Fê — Comércio
+  'node/7073894579', // Ki Pizza Delivery — Alimentação
+  'way/1576925664', // Prime Cell — Tecnologia
+  'node/7141747479', // Adélia Alice Estética e Bem Estar — Beleza
+  'way/1560573834', // Prime center academia — Saúde e bem-estar
+]
+
 const rotulosOrdenacao = {
   recomendados: 'Recomendados',
   nome: 'Nome A-Z',
@@ -191,10 +295,12 @@ function iniciaisDoNome(nome) {
     .join('')
 }
 
-// Foto do comércio ou, sem foto, um placeholder na identidade do
-// site (ícone da categoria + iniciais), nunca uma foto genérica
-// fingindo ser do lugar nem imagem quebrada.
+// Foto real do comércio tem prioridade. Sem foto real, mostra uma
+// imagem ilustrativa da categoria/subcategoria com o selo "Imagem
+// ilustrativa". Se a imagem ilustrativa falhar ao carregar, cai para
+// o placeholder com iniciais em vez de imagem quebrada.
 function FotoEstabelecimento({ item, imagensCarregadas, className }) {
+  const [ilustrativaFalhou, setIlustrativaFalhou] = useState('')
   const foto =
     (item.imagemId && imagensCarregadas[item.imagemId]) ||
     item.imagem ||
@@ -204,6 +310,20 @@ function FotoEstabelecimento({ item, imagensCarregadas, className }) {
       .find(Boolean)
   if (foto) {
     return <img className={className} src={foto} alt={item.nome} loading="lazy" />
+  }
+  const ilustrativa = imagemIlustrativa(item)
+  if (ilustrativaFalhou !== ilustrativa) {
+    return (
+      <div className={`${className} foto-ilustrativa`}>
+        <img
+          src={ilustrativa}
+          alt={`Imagem ilustrativa de ${item.subcategoria || item.categoria}`}
+          loading="lazy"
+          onError={() => setIlustrativaFalhou(ilustrativa)}
+        />
+        <span className="selo-imagem-ilustrativa">Imagem ilustrativa</span>
+      </div>
+    )
   }
   const IconeCategoria =
     categorias.find((categoria) => categoria.nome === item.categoria)?.icone ??
@@ -699,7 +819,8 @@ function App() {
   }
 
   const estabelecimentosVitrine = useMemo(() => {
-    return listaEstabelecimentos
+    // Comércios com foto real cadastrada entram primeiro (até 3).
+    const comFotoReal = listaEstabelecimentos
       .map((item) => {
         const fotoPrincipal = item.imagemId
           ? imagensCarregadas[item.imagemId]
@@ -717,14 +838,34 @@ function App() {
 
         const prioridade = fotoPrincipal ? 3 : fotoGaleria ? 2 : 1
 
-        return { ...item, imagemSrc, prioridade }
+        return { ...item, imagemSrc, prioridade, demonstracao: false }
       })
       .filter((item) => item.imagemSrc)
       .sort((a, b) => b.prioridade - a.prioridade)
+      .slice(0, 3)
+
+    // Depois os 5 destaques de demonstração (comércios reais
+    // importados, imagem ilustrativa da categoria), para a vitrine
+    // rotacionar mesmo sem nenhuma foto cadastrada ainda.
+    const idsComFotoReal = new Set(comFotoReal.map((item) => String(item.id)))
+    const demonstracao = idsDestaquesDemonstracao
+      .map((id) =>
+        listaEstabelecimentos.find((item) => String(item.id) === id),
+      )
+      .filter((item) => item && !idsComFotoReal.has(String(item.id)))
+      .map((item) => ({
+        ...item,
+        imagemSrc: imagemIlustrativa(item, 1100),
+        demonstracao: true,
+      }))
+
+    return [...comFotoReal, ...demonstracao]
   }, [listaEstabelecimentos, imagensCarregadas])
 
   const estabelecimentoVitrine =
-    estabelecimentosVitrine[indiceVitrine] ?? null
+    estabelecimentosVitrine.length > 0
+      ? estabelecimentosVitrine[indiceVitrine % estabelecimentosVitrine.length]
+      : null
 
   useEffect(() => {
     if (estabelecimentosVitrine.length < 2) return
@@ -949,7 +1090,18 @@ function App() {
               e valorize quem faz parte da sua cidade.
             </p>
 
-            <div className="busca-principal">
+            <form
+              className="busca-principal"
+              onSubmit={(event) => {
+                // Enter no campo faz o mesmo que clicar em "Buscar":
+                // aplica a busca (já filtrada ao digitar) e rola até
+                // os resultados, sem recarregar a página.
+                event.preventDefault()
+                document.getElementById('explorar')?.scrollIntoView({
+                  behavior: 'smooth',
+                })
+              }}
+            >
               <Search size={21} />
               <input
                 type="search"
@@ -957,16 +1109,10 @@ function App() {
                 value={busca}
                 onChange={(event) => setBusca(event.target.value)}
               />
-              <button
-                onClick={() =>
-                  document.getElementById('explorar')?.scrollIntoView({
-                    behavior: 'smooth',
-                  })
-                }
-              >
+              <button type="submit">
                 Buscar <ArrowRight size={17} />
               </button>
-            </div>
+            </form>
 
             <div className="localizacao">
               <MapPin size={16} />
@@ -1005,8 +1151,19 @@ function App() {
             </div>
 
             <div className="hero-selo">
-              <Sparkles size={15} /> {estabelecimentoVitrine ? "Negócio local" : "Feito para conectar"}
+              <Sparkles size={15} />{' '}
+              {estabelecimentoVitrine?.demonstracao
+                ? 'Destaque de demonstração'
+                : estabelecimentoVitrine
+                  ? 'Negócio local'
+                  : 'Feito para conectar'}
             </div>
+
+            {estabelecimentoVitrine?.demonstracao && (
+              <span className="selo-imagem-ilustrativa selo-ilustrativa-vitrine">
+                Imagem ilustrativa
+              </span>
+            )}
 
             {estabelecimentosVitrine.length > 1 && (
               <>
