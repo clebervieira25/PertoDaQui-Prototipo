@@ -38,10 +38,17 @@ cookies, feito para esse tipo de site).
    A variável é lida **no momento do build**: trocar o id depois
    exige gerar o build de novo.
 
-A partir daí, o painel do Umami mostra visitas e, na parte de
-eventos, cada ação com nome em português: `visita`, `busca`
-(termo e resultados), `perfil_aberto`, `clique_whatsapp`,
-`clique_como_chegar`, `clique_divulgar` e `perfil_compartilhado`.
+A partir daí, o painel do Umami mostra visitas em
+Visitantes/Visitas/Visualizações (a abertura da página vai como
+pageview, sem nome de evento) e, na parte de eventos, cada ação
+com nome em português: `busca` (termo e resultados),
+`perfil_aberto`, `clique_whatsapp`, `clique_como_chegar`,
+`clique_divulgar` e `perfil_compartilhado`. Correção em
+12/12/2026: a visita ia como evento personalizado chamado
+`visita`, e por isso o painel ficava zerado mesmo com o envio
+aceito; agora vai como pageview, com hostname, caminho da página
+(sem parâmetros), título, idioma, tamanho de tela e referrer sem
+parâmetros.
 É com isso que dá para responder "o que o povo de Russas mais
 procura?" e mostrar número real ao comerciante.
 

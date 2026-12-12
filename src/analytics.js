@@ -19,12 +19,19 @@
 // funciona igual e nenhum número é inventado. Passo a passo para o
 // Cleber ativar: ver MEDICAO.md na raiz do projeto.
 
-const umamiWebsiteId = import.meta.env.VITE_UMAMI_WEBSITE_ID?.trim()
+const umamiWebsiteId = import.meta.env?.VITE_UMAMI_WEBSITE_ID?.trim()
 const umamiHost = (
-  import.meta.env.VITE_UMAMI_HOST?.trim() || 'https://cloud.umami.is'
+  import.meta.env?.VITE_UMAMI_HOST?.trim() || 'https://cloud.umami.is'
 ).replace(/\/+$/, '')
-const endpointProprio = import.meta.env.VITE_ANALYTICS_ENDPOINT?.trim()
-const depurar = import.meta.env.VITE_ANALYTICS_DEBUG === 'true'
+const endpointProprio = import.meta.env?.VITE_ANALYTICS_ENDPOINT?.trim()
+const depurar = import.meta.env?.VITE_ANALYTICS_DEBUG === 'true'
+
+// No Umami Cloud, o endereço de envio é o gateway; cloud.umami.is é
+// o painel. Host próprio (auto-hospedado) recebe em /api/send direto.
+const umamiSendUrl =
+  umamiHost === 'https://cloud.umami.is'
+    ? 'https://gateway.umami.is/api/send'
+    : `${umamiHost}/api/send`
 
 // Só estas chaves podem sair do navegador, e sempre curtas. Isso
 // impede que algum dado pessoal entre num evento por descuido.
@@ -48,6 +55,57 @@ function limparDados(dados) {
       typeof valor === 'number' ? valor : String(valor).slice(0, 80)
   }
   return limpos
+}
+
+// Referrer sem parâmetros nem fragmento: só origem + caminho, para
+// não vazar busca ou id que a página anterior tenha na URL.
+function limparReferrer(referrer) {
+  if (!referrer) return ''
+  try {
+    const url = new URL(referrer)
+    return `${url.origin}${url.pathname}`.slice(0, 200)
+  } catch {
+    return ''
+  }
+}
+
+function contextoDaPagina() {
+  try {
+    return {
+      hostname: window.location.hostname,
+      // Só o caminho, sem parâmetros: o link de um perfil leva o
+      // id do negócio, que já vai no evento de abertura.
+      url: window.location.pathname,
+      title: document.title,
+      language: navigator.language,
+      screen: `${window.screen.width}x${window.screen.height}`,
+      referrer: limparReferrer(document.referrer),
+    }
+  } catch {
+    return { url: '/' }
+  }
+}
+
+// Monta o corpo do envio ao Umami. Sem nome de evento, é uma
+// visualização de página (pageview) e conta em
+// Visitantes/Visitas/Visualizações do painel. Com nome, é evento
+// personalizado e aparece só na parte de eventos — foi por isso que
+// a visita antiga, enviada com name "visita", não mexia no painel.
+export function montarPayloadUmami(websiteId, evento, dados, contexto) {
+  const payload = {
+    website: websiteId,
+    hostname: contexto.hostname,
+    url: contexto.url,
+    title: contexto.title,
+    language: contexto.language,
+    screen: contexto.screen,
+    referrer: contexto.referrer ?? '',
+  }
+  if (evento) {
+    payload.name = evento
+    payload.data = limparDados(dados)
+  }
+  return { type: 'event', payload }
 }
 
 function enviar(url, corpo) {
@@ -77,17 +135,10 @@ export function registrarEvento(evento, dados = {}) {
   }
   try {
     if (umamiWebsiteId) {
-      enviar(`${umamiHost}/api/send`, {
-        type: 'event',
-        payload: {
-          website: umamiWebsiteId,
-          // Só o caminho, sem parâmetros: o link de um perfil leva o
-          // id do negócio, que já vai no evento de abertura.
-          url: window.location.pathname,
-          name: evento,
-          data: limpos,
-        },
-      })
+      enviar(
+        umamiSendUrl,
+        montarPayloadUmami(umamiWebsiteId, evento, limpos, contextoDaPagina()),
+      )
     } else if (endpointProprio) {
       enviar(endpointProprio, {
         evento,
@@ -109,5 +160,21 @@ export function registrarVisita() {
   // desenvolvimento; a trava evita visita contada em dobro.
   if (visitaRegistrada) return
   visitaRegistrada = true
-  registrarEvento('visita')
+  if (depurar) {
+    console.info('[medicao]', 'visita (pageview)')
+  }
+  try {
+    if (umamiWebsiteId) {
+      // Pageview: sem name e sem data, para contar em
+      // Visitantes/Visitas/Visualizações do painel do Umami.
+      enviar(
+        umamiSendUrl,
+        montarPayloadUmami(umamiWebsiteId, null, null, contextoDaPagina()),
+      )
+    } else if (endpointProprio) {
+      registrarEvento('visita')
+    }
+  } catch {
+    // Medição nunca pode quebrar o site.
+  }
 }
