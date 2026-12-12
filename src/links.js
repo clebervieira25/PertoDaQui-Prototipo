@@ -43,6 +43,9 @@ export function montarLinkSolicitacao(dados, numeroPertoDaqui) {
     `Negócio: ${campo('nome')}`,
     `Categoria: ${campo('categoria')}`,
   ]
+  if (campo('subcategoria')) {
+    linhas.push(`Subcategoria: ${campo('subcategoria')}`)
+  }
   if (campo('rua')) {
     const numero = campo('numero')
     const endereco = [

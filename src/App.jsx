@@ -543,6 +543,10 @@ function App() {
   const [solicitacaoAberta, setSolicitacaoAberta] = useState(false)
   const [avisoSolicitacao, setAvisoSolicitacao] = useState('')
   const [cepSolicitacao, setCepSolicitacao] = useState('')
+  // Categoria/subcategoria do formulário: a subcategoria depende da
+  // categoria escolhida e reseta quando a categoria muda.
+  const [categoriaSolicitacao, setCategoriaSolicitacao] = useState('')
+  const [subcategoriaSolicitacao, setSubcategoriaSolicitacao] = useState('')
   // Imagem principal/logo escolhida no formulário "Divulgar meu
   // negócio": serve só de prévia aqui; o wa.me não anexa arquivo,
   // então o comerciante anexa a imagem na conversa do WhatsApp.
@@ -952,6 +956,8 @@ function App() {
     setSolicitacaoAberta(false)
     setAvisoSolicitacao('')
     setCepSolicitacao('')
+    setCategoriaSolicitacao('')
+    setSubcategoriaSolicitacao('')
     setImagemSolicitacao(null)
   }
 
@@ -989,6 +995,7 @@ function App() {
       [
         'nome',
         'categoria',
+        'subcategoria',
         'rua',
         'numero',
         'complemento',
@@ -1004,6 +1011,10 @@ function App() {
     const obrigatorios = [
       ['nome', 'o nome do negócio'],
       ['categoria', 'a categoria'],
+      // Subcategoria é obrigatória quando a categoria tem subcategorias.
+      ...((subcategoriasPorCategoria[campos.categoria] ?? []).length
+        ? [['subcategoria', 'a subcategoria']]
+        : []),
       ['rua', 'a rua do endereço'],
       ['numero', 'o número do endereço (ou S/N, se não tiver número)'],
       ['bairro', 'o bairro'],
@@ -1725,11 +1736,45 @@ function App() {
                   <input name="nome" required maxLength="80" placeholder="Ex.: Borracharia do Zé" />
                 </label>
                 <label>Categoria
-                  <select name="categoria" required defaultValue="">
+                  <select
+                    name="categoria"
+                    required
+                    value={categoriaSolicitacao}
+                    onChange={(event) => {
+                      setCategoriaSolicitacao(event.target.value)
+                      setSubcategoriaSolicitacao('')
+                    }}
+                  >
                     <option value="">Selecione uma categoria</option>
                     {categorias.filter((categoria) => categoria.nome !== 'Todos').map((categoria) => (
                       <option key={categoria.nome} value={categoria.nome}>{categoria.nome}</option>
                     ))}
+                  </select>
+                </label>
+                <label>Subcategoria
+                  <select
+                    name="subcategoria"
+                    required={Boolean(
+                      (subcategoriasPorCategoria[categoriaSolicitacao] ?? []).length,
+                    )}
+                    value={subcategoriaSolicitacao}
+                    disabled={!categoriaSolicitacao}
+                    onChange={(event) =>
+                      setSubcategoriaSolicitacao(event.target.value)
+                    }
+                  >
+                    <option value="">
+                      {categoriaSolicitacao
+                        ? 'Selecione uma subcategoria'
+                        : 'Escolha a categoria primeiro'}
+                    </option>
+                    {(subcategoriasPorCategoria[categoriaSolicitacao] ?? []).map(
+                      (subcategoria) => (
+                        <option key={subcategoria} value={subcategoria}>
+                          {subcategoria}
+                        </option>
+                      ),
+                    )}
                   </select>
                 </label>
                 <label>Rua

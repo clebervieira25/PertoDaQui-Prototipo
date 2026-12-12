@@ -38,6 +38,7 @@ describe('links de WhatsApp', () => {
       {
         nome: 'Borracharia do Zé',
         categoria: 'Automotivo',
+        subcategoria: 'Borracharia',
         rua: 'Rua Coronel José Saboia',
         numero: '123',
         complemento: 'Em frente à praça',
@@ -53,6 +54,7 @@ describe('links de WhatsApp', () => {
     assert.ok(link.startsWith('https://wa.me/5588993301847?text='))
     const mensagem = decodeURIComponent(link.split('?text=')[1])
     assert.match(mensagem, /Negócio: Borracharia do Zé/)
+    assert.match(mensagem, /Categoria: Automotivo\nSubcategoria: Borracharia\n/)
     assert.match(
       mensagem,
       /Endereço: Rua Coronel José Saboia, nº 123, Em frente à praça/,
