@@ -1,5 +1,11 @@
 # Medição do PertoDaqui — como ativar
 
+**Ativada em 12/12/2026:** o Cleber criou a conta gratuita do
+Umami, adicionou o site com o domínio `clebervieira25.github.io` e
+o Website ID público ficou configurado em `.env.production`
+(`VITE_UMAMI_WEBSITE_ID`), então todo build de produção já sai
+contando. O passo a passo abaixo fica registrado para referência.
+
 O site já está preparado para medir, sem coletar dado pessoal de
 ninguém: visitas, termos buscados (com o número de resultados),
 abertura de perfil, cliques em WhatsApp, em "Como chegar", em
