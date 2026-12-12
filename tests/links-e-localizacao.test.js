@@ -110,15 +110,17 @@ describe('links de WhatsApp', () => {
     assert.match(mensagem, /\?negocio=mi-glow-nails/)
   })
 
-  it('avisar erro identifica negócio e link', () => {
+  it('pedir correção ou exclusão identifica negócio e link', () => {
     const link = montarLinkConfianca(
       negocio,
-      'erro',
+      'correcao',
       '5588993301847',
       urlAtual,
     )
     const mensagem = decodeURIComponent(link.split('?text=')[1])
-    assert.match(mensagem, /informação errada/)
+    assert.match(mensagem, /correção ou a exclusão/)
+    assert.match(mensagem, /Categoria: Beleza e estética/)
+    assert.match(mensagem, /\?negocio=mi-glow-nails/)
     assert.match(mensagem, /Negócio: Mi Glow Nails/)
   })
 })

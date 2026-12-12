@@ -1188,29 +1188,6 @@ button, input {
   }
 }
 
-/* Ãcone discreto para editar estabelecimento */
-.botao-editar-icone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  margin: 12px 0;
-  padding: 0;
-  border: 1px solid #34443a;
-  border-radius: 8px;
-  background: transparent;
-  color: #aab9ae;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.botao-editar-icone:hover {
-  color: #7bd6a4;
-  border-color: #287b57;
-  background: #17251c;
-}
-
 /* AnimaÃ§Ã£o do botÃ£o ativo do WhatsApp */
 a.modal-whatsapp {
   display: flex;

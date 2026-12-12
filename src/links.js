@@ -71,8 +71,9 @@ export function montarLinkSolicitacao(dados, numeroPertoDaqui) {
 }
 
 // Botões de confiança do perfil. Nesta fase, sem login e sem
-// back-end, reivindicar perfil e avisar erro chegam pelo WhatsApp
-// do Cleber, já identificando o negócio e o link do perfil.
+// back-end, reivindicar perfil e pedir correção/exclusão chegam
+// pelo WhatsApp do Cleber, já identificando o negócio e o link do
+// perfil. A alteração é feita no código, valendo para todos.
 export function montarLinkConfianca(item, tipo, numeroPertoDaqui, urlAtual) {
   const linkPerfil = montarLinkPerfil(item, urlAtual)
   const identificacao = [
@@ -93,11 +94,11 @@ export function montarLinkConfianca(item, tipo, numeroPertoDaqui, urlAtual) {
           'Posso enviar WhatsApp, horário, bairro e foto atualizados por aqui.',
         ]
       : [
-          'Olá! Encontrei uma informação errada neste perfil do PertoDaqui.',
+          'Olá! Quero pedir uma correção ou a exclusão deste perfil no PertoDaqui.',
           '',
           ...identificacao,
           '',
-          'O que está errado é: ',
+          'O que eu quero corrigir (ou se quero excluir o perfil) é: ',
         ]
 
   return montarLinkWhatsApp(numeroPertoDaqui, linhas.join('\n'))

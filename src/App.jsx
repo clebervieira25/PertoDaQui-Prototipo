@@ -15,7 +15,6 @@ import {
   Star,
   MapPinned,
   Sparkles,
-  Pencil,
   HeartPulse,
   Wrench,
   GraduationCap,
@@ -35,7 +34,7 @@ import {
 } from 'lucide-react'
 import './App.css'
 import comerciosImportados from './data/comerciosImportados.json'
-import { salvarImagem, buscarImagem } from './imageStorage'
+import { buscarImagem } from './imageStorage'
 import {
   coordenadasValidas,
   converterCoordenada,
@@ -85,9 +84,11 @@ const categorias = [
 
 // Base importada do OpenStreetMap: 341 comércios e serviços reais de
 // Russas-CE (dados © OpenStreetMap contributors, licença ODbL).
-// Esta base vem sempre do código; o navegador guarda só cadastros
-// novos e edições da pessoa (ver registrosLocais mais abaixo), para
-// quem já abriu o site não ficar preso numa lista antiga salva.
+// Esta base vem sempre do código. Ajustes locais antigos já salvos
+// no aparelho continuam sendo lidos (ver registrosLocais), sem apagar
+// nada de quem já usava o site; mas não há mais edição pública:
+// correção e exclusão são pedidas pelo WhatsApp do Cleber e feitas
+// no código, valendo para todos.
 const estabelecimentosImportados = comerciosImportados.map((item) => ({
   ...item,
   id: item.osmId,
@@ -457,10 +458,12 @@ function ControlePertoDeMim({
 }
 
 function App() {
-  // Só cadastros novos e edições ficam no navegador. Na primeira
-  // visita a esta versão, migra da chave antiga preservando cadastros
-  // manuais reais e descartando os 3 exemplos fictícios.
-  const [registrosLocais, setRegistrosLocais] = useState(() => {
+  // Ajustes locais antigos continuam preservados no navegador (não
+  // apagamos dado de quem já usava), mas a edição pública foi
+  // removida: correção/exclusão agora é pelo WhatsApp do Cleber.
+  // Na primeira visita a esta versão, migra da chave antiga
+  // preservando cadastros manuais reais e descartando os exemplos.
+  const [registrosLocais] = useState(() => {
     try {
       const ajustes = localStorage.getItem('pertodaqui-ajustes-locais-v2')
       if (ajustes) {
@@ -500,8 +503,6 @@ function App() {
   const [busca, setBusca] = useState('')
   const [categoriaSelecionada, setCategoriaSelecionada] = useState('Todos')
   const [subcategoriaSelecionada, setSubcategoriaSelecionada] = useState('')
-  const [categoriaFormulario, setCategoriaFormulario] = useState('')
-  const [subcategoriaFormulario, setSubcategoriaFormulario] = useState('')
   const [bairroSelecionado, setBairroSelecionado] = useState('')
   const [somenteFavoritos, setSomenteFavoritos] = useState(false)
   const [somenteAbertosAgora, setSomenteAbertosAgora] = useState(false)
@@ -539,7 +540,6 @@ function App() {
         return null
       }
     })
-  const [cadastroAberto, setCadastroAberto] = useState(false)
   const [solicitacaoAberta, setSolicitacaoAberta] = useState(false)
   const [avisoSolicitacao, setAvisoSolicitacao] = useState('')
   const [cepSolicitacao, setCepSolicitacao] = useState('')
@@ -548,9 +548,6 @@ function App() {
   // então o comerciante anexa a imagem na conversa do WhatsApp.
   const [imagemSolicitacao, setImagemSolicitacao] = useState(null)
   const [avisoCompartilhar, setAvisoCompartilhar] = useState('')
-  const [estabelecimentoEditando, setEstabelecimentoEditando] = useState(null)
-  const [fotoPrincipal, setFotoPrincipal] = useState(null)
-  const [fotosGaleria, setFotosGaleria] = useState([])
   const [imagensCarregadas, setImagensCarregadas] = useState({})
   const [indiceVitrine, setIndiceVitrine] = useState(0)
   const [indiceAnuncio, setIndiceAnuncio] = useState(0)
@@ -563,13 +560,6 @@ function App() {
   })
   const [raioKm, setRaioKm] = useState('')
   const [loteResultados, setLoteResultados] = useState({ chave: '', limite: 24 })
-  // Coordenadas do formulário de cadastro/edição (texto, para a pessoa
-  // poder digitar ou preencher com o botão de localização atual).
-  const [latitudeFormulario, setLatitudeFormulario] = useState('')
-  const [longitudeFormulario, setLongitudeFormulario] = useState('')
-  const [statusLocalizacaoFormulario, setStatusLocalizacaoFormulario] =
-    useState({ tipo: 'inativo', mensagem: '' })
-
   // Medição: uma visita por abertura da página (sem dado pessoal).
   useEffect(() => {
     registrarVisita()
@@ -620,25 +610,13 @@ function App() {
       )
     } catch {
       // Sem espaço/permissão no navegador: o site continua com a
-      // base importada, só não guarda as edições locais.
+      // base importada normalmente.
     }
   }, [registrosLocais])
 
   useEffect(() => {
     localStorage.setItem('pertodaqui-favoritos', JSON.stringify(favoritos))
   }, [favoritos])
-
-  // Prévias das fotos: a URL de cada arquivo é criada uma única vez
-  // (useMemo) e liberada com revoke quando a foto muda ou o formulário fecha.
-  const previaPrincipal = useMemo(
-    () => (fotoPrincipal ? URL.createObjectURL(fotoPrincipal) : null),
-    [fotoPrincipal],
-  )
-  useEffect(() => {
-    return () => {
-      if (previaPrincipal) URL.revokeObjectURL(previaPrincipal)
-    }
-  }, [previaPrincipal])
 
   const previaImagemSolicitacao = useMemo(
     () =>
@@ -652,40 +630,22 @@ function App() {
     }
   }, [previaImagemSolicitacao])
 
-  const previasGaleria = useMemo(
-    () => fotosGaleria.map((foto) => URL.createObjectURL(foto)),
-    [fotosGaleria],
-  )
-  useEffect(() => {
-    return () => previasGaleria.forEach((url) => URL.revokeObjectURL(url))
-  }, [previasGaleria])
-
   // Fecha os modais com a tecla Escape.
   useEffect(() => {
-    if (!cadastroAberto && !solicitacaoAberta && !estabelecimentoSelecionado && !paginaConfianca) return
+    if (!solicitacaoAberta && !estabelecimentoSelecionado && !paginaConfianca) return
     function aoTeclar(event) {
       if (event.key !== 'Escape') return
       if (paginaConfianca) {
         setPaginaConfianca(null)
       } else if (solicitacaoAberta) {
         setSolicitacaoAberta(false)
-      } else if (cadastroAberto) {
-        setCadastroAberto(false)
-        setEstabelecimentoEditando(null)
-        setCategoriaFormulario('')
-        setSubcategoriaFormulario('')
-        setLatitudeFormulario('')
-        setLongitudeFormulario('')
-        setStatusLocalizacaoFormulario({ tipo: 'inativo', mensagem: '' })
-        setFotoPrincipal(null)
-        setFotosGaleria([])
       } else {
         fecharPerfil()
       }
     }
     document.addEventListener('keydown', aoTeclar)
     return () => document.removeEventListener('keydown', aoTeclar)
-  }, [cadastroAberto, solicitacaoAberta, estabelecimentoSelecionado, paginaConfianca])
+  }, [solicitacaoAberta, estabelecimentoSelecionado, paginaConfianca])
 
   useEffect(() => {
     let cancelado = false
@@ -981,39 +941,6 @@ function App() {
     setOrdenacao((atual) => (atual === 'perto' ? 'recomendados' : atual))
   }
 
-  // Botão "Usar minha localização atual" do formulário do comerciante.
-  async function usarLocalizacaoNoFormulario() {
-    setStatusLocalizacaoFormulario({
-      tipo: 'buscando',
-      mensagem: 'Buscando sua localização…',
-    })
-    try {
-      const localizacao = await obterLocalizacaoAtual()
-      setLatitudeFormulario(String(localizacao.latitude))
-      setLongitudeFormulario(String(localizacao.longitude))
-      setStatusLocalizacaoFormulario({
-        tipo: 'ativo',
-        mensagem:
-          'Localização preenchida. Confira se você está no endereço do comércio antes de salvar.',
-      })
-    } catch (erro) {
-      setStatusLocalizacaoFormulario({ tipo: 'erro', mensagem: erro.message })
-    }
-  }
-
-
-  function fecharCadastro() {
-    setCadastroAberto(false)
-    setEstabelecimentoEditando(null)
-    setCategoriaFormulario('')
-    setSubcategoriaFormulario('')
-    setLatitudeFormulario('')
-    setLongitudeFormulario('')
-    setStatusLocalizacaoFormulario({ tipo: 'inativo', mensagem: '' })
-    setFotoPrincipal(null)
-    setFotosGaleria([])
-  }
-
   function abrirSolicitacao() {
     registrarEvento('clique_divulgar')
     setMenuAberto(false)
@@ -1108,27 +1035,6 @@ function App() {
     fecharSolicitacao()
   }
 
-  function abrirEdicao(item) {
-    setEstabelecimentoEditando(item)
-    setCategoriaFormulario(item.categoria ?? '')
-    setSubcategoriaFormulario(item.subcategoria ?? '')
-    setLatitudeFormulario(
-      item.latitude === null || item.latitude === undefined
-        ? ''
-        : String(item.latitude),
-    )
-    setLongitudeFormulario(
-      item.longitude === null || item.longitude === undefined
-        ? ''
-        : String(item.longitude),
-    )
-    setStatusLocalizacaoFormulario({ tipo: 'inativo', mensagem: '' })
-    setFotoPrincipal(null)
-    setFotosGaleria([])
-    fecharPerfil()
-    setCadastroAberto(true)
-  }
-
   const estabelecimentosVitrine = useMemo(() => {
     // Mi Glow Nails abre a vitrine com a arte real dela (1600×1200).
     const destaqueMiGlow = listaEstabelecimentos
@@ -1209,112 +1115,6 @@ function App() {
     )
   }
 
-  async function cadastrarEstabelecimento(event) {
-    event.preventDefault()
-
-    // Latitude/longitude são opcionais, mas precisam vir juntas e
-    // dentro das faixas válidas. Sem coordenadas o comércio continua
-    // aparecendo na busca, só não entra no "Perto de mim" com raio.
-    const latitudeTexto = latitudeFormulario.trim()
-    const longitudeTexto = longitudeFormulario.trim()
-    let latitude = null
-    let longitude = null
-    if (latitudeTexto !== '' || longitudeTexto !== '') {
-      latitude = converterCoordenada(latitudeTexto)
-      longitude = converterCoordenada(longitudeTexto)
-      if (latitudeTexto === '' || longitudeTexto === '') {
-        setStatusLocalizacaoFormulario({
-          tipo: 'erro',
-          mensagem:
-            'Preencha latitude e longitude juntas, ou deixe as duas vazias.',
-        })
-        return
-      }
-      if (!coordenadasValidas(latitude, longitude)) {
-        setStatusLocalizacaoFormulario({
-          tipo: 'erro',
-          mensagem:
-            'Coordenadas inválidas. A latitude deve estar entre -90 e 90 e a longitude entre -180 e 180. Exemplo de Russas: latitude -4.9397, longitude -37.9750.',
-        })
-        return
-      }
-    }
-
-    try {
-      const formulario = event.currentTarget
-      const dados = new FormData(formulario)
-
-      const telefoneDigitado = dados.get('telefone').replace(/\D/g, '')
-      const telefone = telefoneDigitado
-        ? (telefoneDigitado.startsWith('55') ? telefoneDigitado : `55${telefoneDigitado}`)
-        : ''
-
-      const id = estabelecimentoEditando?.id ?? `local-${Date.now()}`
-      const fotoPrincipalArquivo = dados.get('imagemArquivo')
-      const arquivosGaleria = Array.from(dados.getAll('galeriaArquivos'))
-        .filter((arquivo) => arquivo instanceof File && arquivo.size > 0)
-
-      let imagemId = estabelecimentoEditando?.imagemId ?? null
-      let galeriaIds = estabelecimentoEditando?.galeriaIds ?? []
-
-      if (fotoPrincipalArquivo instanceof File && fotoPrincipalArquivo.size > 0) {
-        imagemId = `${id}-principal-${Date.now()}`
-        await salvarImagem(imagemId, fotoPrincipalArquivo)
-      }
-
-      for (const arquivo of arquivosGaleria) {
-        const imagemGaleriaId = `${id}-galeria-${Date.now()}-${Math.random().toString(36).slice(2)}`
-        await salvarImagem(imagemGaleriaId, arquivo)
-        galeriaIds = [...galeriaIds, imagemGaleriaId]
-      }
-
-      const informacoes = {
-        nome: dados.get('nome').trim(),
-        categoria: dados.get('categoria'),
-        subcategoria: dados.get('subcategoria'),
-        descricao: dados.get('descricao').trim(),
-        bairro: dados.get('bairro').trim(),
-        local: dados.get('local').trim(),
-        endereco: dados.get('endereco').trim(),
-        horario: dados.get('horario').trim(),
-        telefone,
-        latitude,
-        longitude,
-        instagram: dados.get('instagram').trim(),
-        site: dados.get('site').trim(),
-        facebook: dados.get('facebook').trim(),
-        tiktok: dados.get('tiktok').trim(),
-        imagemId,
-        galeriaIds,
-        galeria: estabelecimentoEditando?.galeria ?? [],
-        imagem: estabelecimentoEditando?.imagem ?? '',
-      }
-
-      if (estabelecimentoEditando) {
-        // Edição (inclusive de comércio importado) vira um registro
-        // local por cima da base; a base importada continua no código.
-        const editado = { ...estabelecimentoEditando, ...informacoes }
-        setRegistrosLocais((atuais) => [
-          editado,
-          ...atuais.filter((item) => String(item.id) !== String(id)),
-        ])
-      } else {
-        const novoEstabelecimento = {
-          id,
-          ...informacoes,
-          nota: 'Novo',
-          destaque: 'Novo estabelecimento',
-        }
-
-        setRegistrosLocais((atuais) => [novoEstabelecimento, ...atuais])
-      }
-
-      fecharCadastro()
-    } catch (erro) {
-      console.error('Erro ao salvar imagens:', erro)
-      alert('Não foi possível salvar as imagens. Tente novamente.')
-    }
-  }
   return (
     <div className="site">
       {/* Área fixa no topo: barra do cabeçalho + banner de anúncios,
@@ -2011,232 +1811,6 @@ function App() {
         </div>
       )}
 
-      {cadastroAberto && (
-        <div className="modal-fundo" onClick={fecharCadastro}>
-          <section
-            className="modal-detalhes formulario-cadastro"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              className="modal-fechar"
-              type="button"
-              onClick={fecharCadastro}
-              aria-label="Fechar cadastro"
-            >
-              ×
-            </button>
-
-            <div className="modal-conteudo">
-              <span className="card-categoria">DIVULGUE SEU NEGÓCIO</span>
-              <h2>{estabelecimentoEditando ? "Editar estabelecimento" : "Cadastre seu estabelecimento"}</h2>
-              <p>{estabelecimentoEditando ? "Atualize as informações do seu negócio." : "Preencha as informações para apresentar seu negócio na plataforma."}</p>
-
-              <form
-                key={estabelecimentoEditando?.id ?? 'novo'}
-                className="formulario-estabelecimento"
-                onSubmit={cadastrarEstabelecimento}
-              >
-                <label>Nome do estabelecimento
-                  <input name="nome" required maxLength="80" defaultValue={estabelecimentoEditando?.nome ?? ""} placeholder="Ex.: Restaurante Central" />
-                </label>
-
-                <label>Categoria
-                  <select
-                    name="categoria"
-                    required
-                    value={categoriaFormulario}
-                    onChange={(event) => {
-                      setCategoriaFormulario(event.target.value)
-                      setSubcategoriaFormulario('')
-                    }}
-                  >
-                    <option value="">Selecione uma categoria</option>
-                    {categorias.filter((categoria) => categoria.nome !== 'Todos').map((categoria) => (
-                      <option key={categoria.nome} value={categoria.nome}>
-                        {categoria.nome}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label>Tipo de negócio
-                  <select
-                    name="subcategoria"
-                    value={subcategoriaFormulario}
-                    onChange={(event) => setSubcategoriaFormulario(event.target.value)}
-                    disabled={!categoriaFormulario}
-                  >
-                    <option value="">Sem tipo definido</option>
-                    {(subcategoriasPorCategoria[categoriaFormulario] ?? []).map((subcategoria) => (
-                      <option key={subcategoria} value={subcategoria}>
-                        {subcategoria}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label>Descrição
-                  <textarea name="descricao" maxLength="300" defaultValue={estabelecimentoEditando?.descricao ?? ""} placeholder="Conte um pouco sobre seu negócio." />
-                </label>
-
-                <label>Bairro
-                  <input name="bairro" defaultValue={estabelecimentoEditando?.bairro ?? ""} placeholder="Ex.: Centro" />
-                </label>
-
-                <label>Localização
-                  <input name="local" required defaultValue={estabelecimentoEditando?.local ?? ""} placeholder="Ex.: Centro, Russas" />
-                </label>
-
-                <label>Endereço completo
-                  <input name="endereco" defaultValue={estabelecimentoEditando?.endereco ?? ""} placeholder="Rua, número e bairro" />
-                </label>
-
-                <div className="secao-localizacao-mapa">
-                  <span className="titulo-localizacao-mapa">
-                    Localização no mapa (opcional, mas recomendado)
-                  </span>
-                  <p className="ajuda-localizacao-mapa">
-                    Com latitude e longitude, seu comércio aparece na busca
-                    “Perto de mim” e no botão “Como chegar”. O jeito mais
-                    fácil: estando no endereço do comércio, toque no botão
-                    abaixo.
-                  </p>
-                  <button
-                    type="button"
-                    className="botao-usar-localizacao"
-                    disabled={statusLocalizacaoFormulario.tipo === 'buscando'}
-                    onClick={usarLocalizacaoNoFormulario}
-                  >
-                    <LocateFixed size={16} />
-                    {statusLocalizacaoFormulario.tipo === 'buscando'
-                      ? 'Buscando localização…'
-                      : 'Usar minha localização atual'}
-                  </button>
-                  <div className="campos-coordenadas">
-                    <label>Latitude
-                      <input
-                        name="latitude"
-                        type="number"
-                        inputMode="decimal"
-                        step="any"
-                        min="-90"
-                        max="90"
-                        value={latitudeFormulario}
-                        onChange={(event) =>
-                          setLatitudeFormulario(event.target.value)
-                        }
-                        placeholder="Ex.: -4.9397"
-                      />
-                    </label>
-                    <label>Longitude
-                      <input
-                        name="longitude"
-                        type="number"
-                        inputMode="decimal"
-                        step="any"
-                        min="-180"
-                        max="180"
-                        value={longitudeFormulario}
-                        onChange={(event) =>
-                          setLongitudeFormulario(event.target.value)
-                        }
-                        placeholder="Ex.: -37.9750"
-                      />
-                    </label>
-                  </div>
-                  {statusLocalizacaoFormulario.mensagem && (
-                    <p
-                      className={`status-localizacao-formulario status-localizacao-${statusLocalizacaoFormulario.tipo}`}
-                      aria-live="polite"
-                      role={
-                        statusLocalizacaoFormulario.tipo === 'erro'
-                          ? 'alert'
-                          : undefined
-                      }
-                    >
-                      {statusLocalizacaoFormulario.mensagem}
-                    </p>
-                  )}
-                </div>
-
-                <label>Horário de funcionamento
-                  <input name="horario" defaultValue={estabelecimentoEditando?.horario ?? ""} placeholder="Ex.: Segunda a sábado, 8h às 18h" />
-                </label>
-
-                <label>WhatsApp com DDD
-                  <input name="telefone" type="tel" defaultValue={estabelecimentoEditando?.telefone ?? ""} placeholder="Ex.: DDD + número, com ou sem 55" />
-                </label>
-
-                <label>Foto principal do estabelecimento
-                  <input
-                    name="imagemArquivo"
-                    type="file"
-                    accept="image/*"
-                    onChange={(event) => setFotoPrincipal(event.target.files[0] ?? null)}
-                  />
-                  {previaPrincipal && (
-                    <img
-                      src={previaPrincipal}
-                      alt="Prévia da foto principal"
-                      className="previa-imagem"
-                    />
-                  )}
-                </label>
-
-                <div className="secao-presenca-digital">
-                  <span className="titulo-presenca-digital">Presença digital</span>
-
-                  <label>Instagram
-                    <input name="instagram" type="url" defaultValue={estabelecimentoEditando?.instagram ?? ""} placeholder="Link do Instagram" />
-                  </label>
-
-                  <label>Site
-                    <input name="site" type="url" defaultValue={estabelecimentoEditando?.site ?? ""} placeholder="Site do estabelecimento" />
-                  </label>
-
-                  <label>Facebook
-                    <input name="facebook" type="url" defaultValue={estabelecimentoEditando?.facebook ?? ""} placeholder="Link do Facebook" />
-                  </label>
-
-                  <label>TikTok
-                    <input name="tiktok" type="url" defaultValue={estabelecimentoEditando?.tiktok ?? ""} placeholder="Link do TikTok" />
-                  </label>
-
-                  <label>Fotos adicionais do estabelecimento
-                    <input
-                      name="galeriaArquivos"
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      onChange={(event) => setFotosGaleria(Array.from(event.target.files))}
-                    />
-                    {previasGaleria.length > 0 && (
-                      <div className="previa-galeria">
-                        {previasGaleria.map((url, indice) => (
-                          <img
-                            key={url}
-                            src={url}
-                            alt={`Prévia da foto ${indice + 1}`}
-                            className="previa-imagem"
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </label>
-                </div>
-
-                <button className="botao-cancelar-formulario" type="button" onClick={fecharCadastro}>
-                  Cancelar
-                </button>
-                <button className="modal-whatsapp" type="submit">
-                  {estabelecimentoEditando ? "Salvar alterações" : "Cadastrar estabelecimento"}
-                </button>
-              </form>
-            </div>
-          </section>
-        </div>
-      )}
-
       {estabelecimentoSelecionado && (
         <div className="modal-fundo" onClick={fecharPerfil}>
           <section
@@ -2372,16 +1946,6 @@ function App() {
                   </div>
                 </div>
               )}
-<button
-                className="botao-editar-icone"
-                type="button"
-                title="Editar informações"
-                aria-label="Editar informações"
-                onClick={() => abrirEdicao(estabelecimentoSelecionado)}
-              >
-                <Pencil size={16} />
-              </button>
-
               <div className="modal-compartilhar">
                 <button
                   type="button"
@@ -2436,20 +2000,20 @@ function App() {
                   className="botao-confianca"
                   href={montarLinkConfianca(
                     estabelecimentoSelecionado,
-                    'erro',
+                    'correcao',
                     WHATSAPP_PERTO_DAQUI,
                     window.location.href,
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() =>
-                    registrarEvento('clique_avisar_erro', {
+                    registrarEvento('clique_correcao_exclusao', {
                       negocio_id: String(estabelecimentoSelecionado.id),
                       negocio_nome: estabelecimentoSelecionado.nome,
                     })
                   }
                 >
-                  <Flag size={16} /> Avisar informação errada
+                  <Flag size={16} /> Pedir correção ou exclusão
                 </a>
               </div>
 
@@ -2534,7 +2098,7 @@ function App() {
                   </p>
                   <p>
                     Para adicionar seu negócio, completar um perfil,
-                    corrigir uma informação ou pedir a remoção de um
+                    corrigir uma informação ou pedir a exclusão de um
                     perfil, chame no WhatsApp. É por lá que a gente
                     resolve, sem cadastro e sem senha nesta fase.
                   </p>
@@ -2580,16 +2144,19 @@ function App() {
                     telefone ou localização.
                   </p>
                   <p>
-                    <strong>Favoritos e edições locais.</strong> Favoritos
-                    e ajustes feitos neste aparelho ficam salvos só no
-                    seu navegador.
+                    <strong>Favoritos.</strong> Os favoritos ficam salvos
+                    só no seu navegador, neste aparelho. Não há edição
+                    pública de perfil no site: correção e exclusão são
+                    pedidas pelo WhatsApp do PertoDaqui e feitas no
+                    código, valendo para todos.
                   </p>
                   <p>
-                    <strong>Correção e remoção.</strong> Se você é dono de
-                    um negócio e quer corrigir ou remover o perfil, ou se
-                    encontrou uma informação errada, chame no WhatsApp
-                    pelo botão “Contato” aqui embaixo ou pelos botões no
-                    próprio perfil. A gente corrige ou remove.
+                    <strong>Correção e exclusão.</strong> Se você é dono de
+                    um negócio e quer corrigir ou excluir o perfil, ou se
+                    encontrou uma informação errada, use o botão “Pedir
+                    correção ou exclusão” no próprio perfil ou chame no
+                    WhatsApp pelo botão “Contato” aqui embaixo. A gente
+                    corrige ou exclui no código, para todos verem.
                   </p>
                 </>
               )}
@@ -2621,8 +2188,10 @@ function App() {
                   <p>
                     Se você é dono de um negócio, pode reivindicar e
                     completar seu perfil pelo botão “Sou o dono deste
-                    negócio” no perfil, ou pedir correção e remoção pelo
-                    WhatsApp. Informações falsas ou de negócio que não é
+                    negócio” no perfil, ou pedir correção e exclusão
+                    pelo botão “Pedir correção ou exclusão”, que abre o
+                    WhatsApp do PertoDaqui. A alteração é feita no
+                    código e vale para todos. Informações falsas ou de negócio que não é
                     seu podem ser removidas.
                   </p>
                   <p>
