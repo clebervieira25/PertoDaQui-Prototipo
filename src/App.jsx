@@ -551,6 +551,8 @@ function App() {
   // negócio": serve só de prévia aqui; o wa.me não anexa arquivo,
   // então o comerciante anexa a imagem na conversa do WhatsApp.
   const [imagemSolicitacao, setImagemSolicitacao] = useState(null)
+  const [dimensoesImagemSolicitacao, setDimensoesImagemSolicitacao] =
+    useState(null)
   const [avisoCompartilhar, setAvisoCompartilhar] = useState('')
   const [imagensCarregadas, setImagensCarregadas] = useState({})
   const [indiceVitrine, setIndiceVitrine] = useState(0)
@@ -633,6 +635,16 @@ function App() {
         URL.revokeObjectURL(previaImagemSolicitacao)
     }
   }, [previaImagemSolicitacao])
+
+  const imagemForaDaProporcao =
+    dimensoesImagemSolicitacao &&
+    Math.abs(
+      dimensoesImagemSolicitacao.largura /
+        dimensoesImagemSolicitacao.altura -
+        4 / 3,
+    ) /
+      (4 / 3) >
+      0.02
 
   // Fecha os modais com a tecla Escape.
   useEffect(() => {
@@ -959,20 +971,23 @@ function App() {
     setCategoriaSolicitacao('')
     setSubcategoriaSolicitacao('')
     setImagemSolicitacao(null)
+    setDimensoesImagemSolicitacao(null)
   }
 
   function escolherImagemSolicitacao(event) {
     const arquivo = event.target.files?.[0] ?? null
+    setDimensoesImagemSolicitacao(null)
     if (!arquivo) {
       setImagemSolicitacao(null)
       return
     }
     const limiteMb = 10
-    if (!arquivo.type.startsWith('image/')) {
+    const formatosAceitos = ['image/jpeg', 'image/png', 'image/webp']
+    if (!formatosAceitos.includes(arquivo.type)) {
       event.target.value = ''
       setImagemSolicitacao(null)
       setAvisoSolicitacao(
-        'A imagem principal precisa ser um arquivo de imagem (JPG, PNG, WebP ou GIF). Escolha outra imagem, por favor.',
+        'A imagem principal precisa estar em JPG, PNG ou WebP. Escolha outra imagem, por favor.',
       )
       return
     }
@@ -1818,24 +1833,86 @@ function App() {
                   <input name="horario" maxLength="80" placeholder="Ex.: Seg a sáb, 8h às 18h" />
                 </label>
                 <label>Imagem principal / logo do negócio
+                  <span
+                    className="orientacoes-imagem-solicitacao"
+                    id="orientacoes-imagem-principal"
+                  >
+                    <strong>
+                      Tamanho recomendado: 1600 × 1200 px
+                    </strong>
+                    <span>
+                      Proporção 4:3 — imagem deitada, mais larga que alta.
+                      Formatos aceitos: JPG, PNG ou WebP, até 10 MB.
+                    </span>
+                    <span>
+                      Deixe o assunto principal, a logo e os textos
+                      importantes no centro e longe das bordas. Se a imagem
+                      estiver fora da proporção 4:3, as bordas serão cortadas
+                      para preencher o card e o perfil.
+                    </span>
+                    <span>
+                      Artes de destaque e banner são separadas e combinadas
+                      depois pelo WhatsApp: destaque em 1600 × 1200 px e
+                      banner em 2272 × 200 px.
+                    </span>
+                  </span>
                   <input
                     name="imagemPrincipal"
                     type="file"
-                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    accept="image/png,image/jpeg,image/webp"
+                    aria-describedby="orientacoes-imagem-principal ajuda-imagem-principal"
                     onChange={escolherImagemSolicitacao}
                   />
-                  <span className="ajuda-campo">
+                  <span className="ajuda-campo" id="ajuda-imagem-principal">
                     Escolha a imagem para ver a prévia aqui. Ao enviar, o
                     WhatsApp abre com seus dados: anexe essa mesma imagem na
                     conversa, logo depois da mensagem.
                   </span>
                   {previaImagemSolicitacao && (
                     <span className="previa-imagem-solicitacao">
-                      <img
-                        src={previaImagemSolicitacao}
-                        alt="Prévia da imagem principal/logo do negócio"
-                      />
-                      <span>{imagemSolicitacao?.name}</span>
+                      <span className="previa-imagem-solicitacao-titulo">
+                        Prévia no enquadramento do card (4:3)
+                      </span>
+                      <span className="previa-imagem-solicitacao-moldura">
+                        <img
+                          src={previaImagemSolicitacao}
+                          alt="Prévia da imagem principal/logo do negócio no enquadramento 4:3 do card"
+                          onLoad={(event) =>
+                            setDimensoesImagemSolicitacao({
+                              largura: event.currentTarget.naturalWidth,
+                              altura: event.currentTarget.naturalHeight,
+                            })
+                          }
+                          onError={() => {
+                            setDimensoesImagemSolicitacao(null)
+                            setAvisoSolicitacao(
+                              'Não foi possível abrir essa imagem. Escolha um arquivo JPG, PNG ou WebP válido, por favor.',
+                            )
+                          }}
+                        />
+                      </span>
+                      <span className="previa-imagem-solicitacao-detalhes">
+                        <span>{imagemSolicitacao?.name}</span>
+                        {dimensoesImagemSolicitacao && (
+                          <span>
+                            Tamanho da imagem escolhida:{' '}
+                            {dimensoesImagemSolicitacao.largura} ×{' '}
+                            {dimensoesImagemSolicitacao.altura} px
+                          </span>
+                        )}
+                      </span>
+                      {imagemForaDaProporcao && (
+                        <span
+                          className="aviso-proporcao-imagem"
+                          role="status"
+                        >
+                          Atenção: essa imagem não está na proporção 4:3,
+                          então as bordas serão cortadas, como mostra a
+                          prévia. Para não cortar nada importante, use uma
+                          imagem de 1600 × 1200 px. Você pode enviar mesmo
+                          assim, se estiver bom para você.
+                        </span>
+                      )}
                     </span>
                   )}
                 </label>
