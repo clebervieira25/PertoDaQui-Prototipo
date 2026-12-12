@@ -52,6 +52,8 @@ import {
   passaFiltroAbertoAgora,
 } from './busca.js'
 import {
+  cepValido,
+  formatarCep,
   montarLinkConfianca,
   montarLinkPerfil,
   montarLinkSolicitacao,
@@ -539,6 +541,12 @@ function App() {
     })
   const [cadastroAberto, setCadastroAberto] = useState(false)
   const [solicitacaoAberta, setSolicitacaoAberta] = useState(false)
+  const [avisoSolicitacao, setAvisoSolicitacao] = useState('')
+  const [cepSolicitacao, setCepSolicitacao] = useState('')
+  // Imagem principal/logo escolhida no formulário "Divulgar meu
+  // negócio": serve só de prévia aqui; o wa.me não anexa arquivo,
+  // então o comerciante anexa a imagem na conversa do WhatsApp.
+  const [imagemSolicitacao, setImagemSolicitacao] = useState(null)
   const [avisoCompartilhar, setAvisoCompartilhar] = useState('')
   const [estabelecimentoEditando, setEstabelecimentoEditando] = useState(null)
   const [fotoPrincipal, setFotoPrincipal] = useState(null)
@@ -631,6 +639,18 @@ function App() {
       if (previaPrincipal) URL.revokeObjectURL(previaPrincipal)
     }
   }, [previaPrincipal])
+
+  const previaImagemSolicitacao = useMemo(
+    () =>
+      imagemSolicitacao ? URL.createObjectURL(imagemSolicitacao) : null,
+    [imagemSolicitacao],
+  )
+  useEffect(() => {
+    return () => {
+      if (previaImagemSolicitacao)
+        URL.revokeObjectURL(previaImagemSolicitacao)
+    }
+  }, [previaImagemSolicitacao])
 
   const previasGaleria = useMemo(
     () => fotosGaleria.map((foto) => URL.createObjectURL(foto)),
@@ -997,23 +1017,91 @@ function App() {
   function abrirSolicitacao() {
     registrarEvento('clique_divulgar')
     setMenuAberto(false)
+    setAvisoSolicitacao('')
     setSolicitacaoAberta(true)
   }
 
   function fecharSolicitacao() {
     setSolicitacaoAberta(false)
+    setAvisoSolicitacao('')
+    setCepSolicitacao('')
+    setImagemSolicitacao(null)
+  }
+
+  function escolherImagemSolicitacao(event) {
+    const arquivo = event.target.files?.[0] ?? null
+    if (!arquivo) {
+      setImagemSolicitacao(null)
+      return
+    }
+    const limiteMb = 10
+    if (!arquivo.type.startsWith('image/')) {
+      event.target.value = ''
+      setImagemSolicitacao(null)
+      setAvisoSolicitacao(
+        'A imagem principal precisa ser um arquivo de imagem (JPG, PNG, WebP ou GIF). Escolha outra imagem, por favor.',
+      )
+      return
+    }
+    if (arquivo.size > limiteMb * 1024 * 1024) {
+      event.target.value = ''
+      setImagemSolicitacao(null)
+      setAvisoSolicitacao(
+        `Essa imagem é muito grande (mais de ${limiteMb} MB). Escolha uma imagem menor, por favor.`,
+      )
+      return
+    }
+    setAvisoSolicitacao('')
+    setImagemSolicitacao(arquivo)
   }
 
   function enviarSolicitacao(event) {
     event.preventDefault()
     const dados = new FormData(event.currentTarget)
     const campos = Object.fromEntries(
-      ['nome', 'categoria', 'bairro', 'whatsapp', 'instagram', 'horario'].map(
-        (nome) => [nome, String(dados.get(nome) ?? '').trim()],
-      ),
+      [
+        'nome',
+        'categoria',
+        'rua',
+        'numero',
+        'complemento',
+        'bairro',
+        'cep',
+        'whatsapp',
+        'instagram',
+        'horario',
+      ].map((nome) => [nome, String(dados.get(nome) ?? '').trim()]),
     )
+    // Validação amigável: avisa o que falta sem fechar o formulário
+    // nem apagar o que já foi preenchido.
+    const obrigatorios = [
+      ['nome', 'o nome do negócio'],
+      ['categoria', 'a categoria'],
+      ['rua', 'a rua do endereço'],
+      ['numero', 'o número do endereço (ou S/N, se não tiver número)'],
+      ['bairro', 'o bairro'],
+      ['cep', 'o CEP'],
+      ['whatsapp', 'o WhatsApp do negócio'],
+    ]
+    const faltando = obrigatorios.find(([nome]) => !campos[nome])
+    if (faltando) {
+      setAvisoSolicitacao(
+        `Falta preencher ${faltando[1]}. Complete esse campo para enviar, por favor.`,
+      )
+      return
+    }
+    if (!cepValido(campos.cep)) {
+      setAvisoSolicitacao(
+        'O CEP precisa ter 8 dígitos, no formato 00000-000. Confira o CEP e tente de novo, por favor.',
+      )
+      return
+    }
+    setAvisoSolicitacao('')
     window.open(
-      montarLinkSolicitacao(campos, WHATSAPP_PERTO_DAQUI),
+      montarLinkSolicitacao(
+        { ...campos, temImagem: Boolean(imagemSolicitacao) },
+        WHATSAPP_PERTO_DAQUI,
+      ),
       '_blank',
       'noopener,noreferrer',
     )
@@ -1828,10 +1916,11 @@ function App() {
               <h2>Adicionar meu negócio</h2>
               <p>
                 Preencha rapidinho: ao enviar, abre o WhatsApp com seus dados
-                prontos. Depois é só anexar uma foto do negócio na conversa.
-                Seu perfil é publicado para todos verem.
+                e o endereço completo prontos. Depois é só anexar a imagem
+                principal/logo do negócio na conversa. Seu perfil é
+                publicado para todos verem.
               </p>
-              <form className="formulario-estabelecimento" onSubmit={enviarSolicitacao}>
+              <form className="formulario-estabelecimento" onSubmit={enviarSolicitacao} noValidate>
                 <label>Nome do negócio
                   <input name="nome" required maxLength="80" placeholder="Ex.: Borracharia do Zé" />
                 </label>
@@ -1843,9 +1932,37 @@ function App() {
                     ))}
                   </select>
                 </label>
-                <label>Bairro
-                  <input name="bairro" required maxLength="60" placeholder="Ex.: Centro" />
+                <label>Rua
+                  <input name="rua" required maxLength="100" placeholder="Ex.: Rua Coronel José Saboia" autoComplete="street-address" />
                 </label>
+                <div className="formulario-linha formulario-linha-numero">
+                  <label>Número
+                    <input name="numero" required maxLength="20" placeholder="Ex.: 123 ou S/N" />
+                  </label>
+                  <label>Complemento (opcional)
+                    <input name="complemento" maxLength="80" placeholder="Ex.: Sala 2, em frente à praça" />
+                  </label>
+                </div>
+                <div className="formulario-linha">
+                  <label>Bairro
+                    <input name="bairro" required maxLength="60" placeholder="Ex.: Centro" />
+                  </label>
+                  <label>CEP
+                    <input
+                      name="cep"
+                      required
+                      inputMode="numeric"
+                      autoComplete="postal-code"
+                      maxLength="9"
+                      placeholder="00000-000"
+                      value={cepSolicitacao}
+                      onChange={(event) =>
+                        setCepSolicitacao(formatarCep(event.target.value))
+                      }
+                    />
+                  </label>
+                </div>
+                <p className="ajuda-campo">Cidade: Russas — CE</p>
                 <label>WhatsApp do negócio
                   <input name="whatsapp" required inputMode="tel" maxLength="20" placeholder="Ex.: (88) 99999-9999" />
                 </label>
@@ -1855,6 +1972,33 @@ function App() {
                 <label>Horário de funcionamento (opcional)
                   <input name="horario" maxLength="80" placeholder="Ex.: Seg a sáb, 8h às 18h" />
                 </label>
+                <label>Imagem principal / logo do negócio
+                  <input
+                    name="imagemPrincipal"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    onChange={escolherImagemSolicitacao}
+                  />
+                  <span className="ajuda-campo">
+                    Escolha a imagem para ver a prévia aqui. Ao enviar, o
+                    WhatsApp abre com seus dados: anexe essa mesma imagem na
+                    conversa, logo depois da mensagem.
+                  </span>
+                  {previaImagemSolicitacao && (
+                    <span className="previa-imagem-solicitacao">
+                      <img
+                        src={previaImagemSolicitacao}
+                        alt="Prévia da imagem principal/logo do negócio"
+                      />
+                      <span>{imagemSolicitacao?.name}</span>
+                    </span>
+                  )}
+                </label>
+                {avisoSolicitacao && (
+                  <p className="aviso-formulario" role="alert">
+                    {avisoSolicitacao}
+                  </p>
+                )}
                 <button className="botao-cancelar-formulario" type="button" onClick={fecharSolicitacao}>
                   Cancelar
                 </button>

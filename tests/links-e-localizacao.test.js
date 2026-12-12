@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  cepValido,
+  formatarCep,
   montarLinkConfianca,
   montarLinkPerfil,
   montarLinkSolicitacao,
@@ -31,23 +33,68 @@ describe('link direto de perfil', () => {
 })
 
 describe('links de WhatsApp', () => {
-  it('formulário gera wa.me com os dados e omite opcionais vazios', () => {
+  it('formulário gera wa.me com endereço completo, CEP e omite opcionais vazios', () => {
     const link = montarLinkSolicitacao(
       {
         nome: 'Borracharia do Zé',
         categoria: 'Automotivo',
+        rua: 'Rua Coronel José Saboia',
+        numero: '123',
+        complemento: 'Em frente à praça',
         bairro: 'Centro',
+        cep: '62900000',
         whatsapp: '(88) 99999-0000',
         instagram: '',
         horario: 'Seg a sáb, 8h às 18h',
+        temImagem: true,
       },
       '5588993301847',
     )
     assert.ok(link.startsWith('https://wa.me/5588993301847?text='))
     const mensagem = decodeURIComponent(link.split('?text=')[1])
     assert.match(mensagem, /Negócio: Borracharia do Zé/)
+    assert.match(
+      mensagem,
+      /Endereço: Rua Coronel José Saboia, nº 123, Em frente à praça/,
+    )
+    assert.match(mensagem, /Bairro: Centro/)
+    assert.match(mensagem, /CEP: 62900-000 — Russas\/CE/)
     assert.match(mensagem, /Horário: Seg a sáb, 8h às 18h/)
+    assert.match(mensagem, /anexar a imagem principal\/logo/)
     assert.doesNotMatch(mensagem, /Instagram:/)
+  })
+
+  it('formulário aceita número S/N e sem complemento nem imagem escolhida', () => {
+    const link = montarLinkSolicitacao(
+      {
+        nome: 'Loja da Ana',
+        categoria: 'Comércio',
+        rua: 'Avenida Dom Lino',
+        numero: 'S/N',
+        complemento: '',
+        bairro: 'Várzea Alegre',
+        cep: '62900-123',
+        whatsapp: '(88) 98888-0000',
+        instagram: '@lojadaana',
+        horario: '',
+      },
+      '5588993301847',
+    )
+    const mensagem = decodeURIComponent(link.split('?text=')[1])
+    assert.match(mensagem, /Endereço: Avenida Dom Lino, nº S\/N\n/)
+    assert.match(mensagem, /CEP: 62900-123 — Russas\/CE/)
+    assert.match(mensagem, /Instagram: @lojadaana/)
+    assert.doesNotMatch(mensagem, /Horário:/)
+  })
+
+  it('máscara e validação de CEP', () => {
+    assert.equal(formatarCep('62900000'), '62900-000')
+    assert.equal(formatarCep('62900'), '62900')
+    assert.equal(formatarCep('6290'), '6290')
+    assert.equal(formatarCep('62.900-000'), '62900-000')
+    assert.equal(cepValido('62900-000'), true)
+    assert.equal(cepValido('6290000'), false)
+    assert.equal(cepValido(''), false)
   })
 
   it('reivindicar perfil identifica negócio e link', () => {

@@ -17,9 +17,24 @@ export function montarLinkWhatsApp(numero, mensagem) {
   return `https://wa.me/${digitos}?text=${encodeURIComponent(mensagem)}`
 }
 
+// CEP brasileiro: máscara 00000-000 a partir dos dígitos digitados
+// e validação simples de 8 dígitos.
+export function formatarCep(valor) {
+  const digitos = String(valor ?? '').replace(/\D/g, '').slice(0, 8)
+  if (digitos.length <= 5) return digitos
+  return `${digitos.slice(0, 5)}-${digitos.slice(5)}`
+}
+
+export function cepValido(valor) {
+  return String(valor ?? '').replace(/\D/g, '').length === 8
+}
+
 // Formulário "Divulgar meu negócio": monta a mensagem pronta que o
-// comerciante envia para o WhatsApp do PertoDaqui. Campos opcionais
-// vazios simplesmente não entram na mensagem.
+// comerciante envia para o WhatsApp do PertoDaqui, com o endereço
+// completo (rua, número, complemento, bairro, CEP e Russas-CE).
+// Campos opcionais vazios simplesmente não entram na mensagem.
+// A imagem principal/logo não vai anexada pelo wa.me: a mensagem
+// avisa que o comerciante a anexa na conversa logo depois.
 export function montarLinkSolicitacao(dados, numeroPertoDaqui) {
   const campo = (nome) => String(dados?.[nome] ?? '').trim()
   const linhas = [
@@ -27,12 +42,31 @@ export function montarLinkSolicitacao(dados, numeroPertoDaqui) {
     '',
     `Negócio: ${campo('nome')}`,
     `Categoria: ${campo('categoria')}`,
-    `Bairro: ${campo('bairro')}`,
-    `Meu WhatsApp: ${campo('whatsapp')}`,
   ]
+  if (campo('rua')) {
+    const numero = campo('numero')
+    const endereco = [
+      campo('rua'),
+      numero ? `nº ${numero}` : '',
+      campo('complemento'),
+    ]
+      .filter(Boolean)
+      .join(', ')
+    linhas.push(`Endereço: ${endereco}`)
+  }
+  if (campo('bairro')) linhas.push(`Bairro: ${campo('bairro')}`)
+  if (campo('cep')) {
+    linhas.push(`CEP: ${formatarCep(campo('cep'))} — Russas/CE`)
+  }
+  linhas.push(`Meu WhatsApp: ${campo('whatsapp')}`)
   if (campo('instagram')) linhas.push(`Instagram: ${campo('instagram')}`)
   if (campo('horario')) linhas.push(`Horário: ${campo('horario')}`)
-  linhas.push('', 'Vou enviar uma foto do negócio em seguida.')
+  linhas.push(
+    '',
+    dados?.temImagem
+      ? 'Vou anexar a imagem principal/logo do negócio aqui na conversa, logo em seguida.'
+      : 'Vou enviar a imagem principal/logo do negócio em seguida.',
+  )
   return montarLinkWhatsApp(numeroPertoDaqui, linhas.join('\n'))
 }
 

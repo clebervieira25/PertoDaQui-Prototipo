@@ -1107,6 +1107,65 @@ button, input {
   color: #f3f7f4;
 }
 
+.formulario-linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.formulario-linha-numero {
+  grid-template-columns: 1fr 2fr;
+}
+
+.formulario-estabelecimento .ajuda-campo {
+  margin: -6px 0 0;
+  color: #9db3a5;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.formulario-estabelecimento label .ajuda-campo {
+  margin: 0;
+}
+
+.formulario-estabelecimento input[type='file'] {
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.previa-imagem-solicitacao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #dce6df;
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.previa-imagem-solicitacao img {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  border: 1px solid #34443a;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #111a15;
+}
+
+.aviso-formulario {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #8a6d2f;
+  border-radius: 9px;
+  background: rgba(255, 193, 7, .1);
+  color: #ffe1a8;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
 .formulario-estabelecimento .modal-whatsapp {
   margin-top: 8px;
   background: #287b57;
