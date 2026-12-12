@@ -2584,3 +2584,126 @@ a.modal-whatsapp:hover {
 .hero-vitrine-imagem img {
   object-position: center;
 }
+
+/* Compartilhar o perfil (link direto ?negocio=<id>) */
+.modal-compartilhar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0 0;
+}
+
+.botao-compartilhar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 12px;
+  border: 1px solid #cfe3d8;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #103f35;
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.botao-compartilhar:hover {
+  background: #eaf3ef;
+  transform: translateY(-1px);
+}
+
+.botao-compartilhar-whatsapp {
+  border-color: #bfe8cf;
+  color: #128c4b;
+}
+
+.aviso-compartilhar {
+  margin: 10px 0 0;
+  color: #128c4b;
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+  .modal-compartilhar {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Filtro "aberto agora" e selos de horário */
+.filtro-aberto-agora {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.card-aberto-agora {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #176b55;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Botões de confiança no perfil */
+.modal-confianca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.botao-confianca {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 1px solid #cfe3dc;
+  border-radius: 999px;
+  background: #f2f8f5;
+  color: #103f35;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.botao-confianca:hover {
+  background: #e3f0ea;
+}
+
+/* Links e páginas de confiança */
+.rodape-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  justify-content: center;
+}
+
+.rodape-links button {
+  border: 0;
+  background: none;
+  padding: 4px 2px;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pagina-confianca .modal-conteudo p {
+  line-height: 1.55;
+}
+
+.pagina-confianca .modal-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}

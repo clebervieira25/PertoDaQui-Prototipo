@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Search,
   MapPin,
@@ -28,6 +28,10 @@ import {
   Navigation,
   LocateFixed,
   MessageCircle,
+  Share2,
+  Clock,
+  BadgeCheck,
+  Flag,
 } from 'lucide-react'
 import './App.css'
 import comerciosImportados from './data/comerciosImportados.json'
@@ -40,6 +44,26 @@ import {
   linkComoChegar,
   obterLocalizacaoAtual,
 } from './location.js'
+import { registrarEvento, registrarVisita } from './analytics.js'
+import {
+  abertoAgora,
+  correspondeBusca,
+  normalizarTexto,
+  passaFiltroAbertoAgora,
+} from './busca.js'
+import {
+  montarLinkConfianca,
+  montarLinkPerfil,
+  montarLinkSolicitacao,
+  montarLinkWhatsApp,
+} from './links.js'
+
+// WhatsApp do Cleber que recebe os pedidos de cadastro de
+// comerciantes (DDI + DDD + numero, so digitos, formato do wa.me).
+// Enquanto o back-end nao existe, o pedido chega por WhatsApp e o
+// perfil e publicado manualmente no codigo, para aparecer para todos
+// (o cadastro antigo ficava salvo so no aparelho do comerciante).
+const WHATSAPP_PERTO_DAQUI = '5588993301847'
 
 const categorias = [
   { nome: 'Todos', icone: Store },
@@ -121,15 +145,6 @@ const nomesExemplosFicticios = new Set([
   'Café & Prosa',
   'Essência Boutique',
 ])
-
-// Remove acentos e deixa tudo em minúsculas, para a busca
-// encontrar "cafe" quando a pessoa digita "café" (e vice-versa).
-function normalizarTexto(texto) {
-  return String(texto ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-}
 
 // Dados salvos por versões antigas do protótipo podem ter categorias
 // como "Restaurantes" e não ter o campo bairro. Esta função ajusta
@@ -353,7 +368,7 @@ function FotoEstabelecimento({ item, imagensCarregadas, className }) {
       .map((id) => imagensCarregadas[id])
       .find(Boolean)
   if (foto) {
-    return <img className={className} src={foto} alt={item.nome} loading="lazy" />
+    return <img className={className} src={foto} alt={item.nome} loading="lazy" decoding="async" width="800" height="600" />
   }
   const ilustrativa = imagemIlustrativa(item)
   if (ilustrativaFalhou !== ilustrativa) {
@@ -363,6 +378,9 @@ function FotoEstabelecimento({ item, imagensCarregadas, className }) {
           src={ilustrativa}
           alt={`Imagem ilustrativa de ${item.subcategoria || item.categoria}`}
           loading="lazy"
+          decoding="async"
+          width="800"
+          height="600"
           onError={() => setIlustrativaFalhou(ilustrativa)}
         />
         <span className="selo-imagem-ilustrativa">Imagem ilustrativa</span>
@@ -484,6 +502,11 @@ function App() {
   const [subcategoriaFormulario, setSubcategoriaFormulario] = useState('')
   const [bairroSelecionado, setBairroSelecionado] = useState('')
   const [somenteFavoritos, setSomenteFavoritos] = useState(false)
+  const [somenteAbertosAgora, setSomenteAbertosAgora] = useState(false)
+  // Relógio da página para o filtro "aberto agora" acompanhar a hora
+  // sem precisar recarregar (atualiza a cada minuto).
+  const [agora, setAgora] = useState(() => new Date())
+  const [paginaConfianca, setPaginaConfianca] = useState(null)
   const [filtrosAbertos, setFiltrosAbertos] = useState(true)
   const [ordenacao, setOrdenacao] = useState('recomendados')
   const [menuAberto, setMenuAberto] = useState(false)
@@ -495,8 +518,28 @@ function App() {
       return []
     }
   })
-  const [estabelecimentoSelecionado, setEstabelecimentoSelecionado] = useState(null)
+  // Link direto de perfil: quem chega com ?negocio=<id> (ex.: o link
+  // que o comerciante compartilha) já abre com o perfil aberto.
+  // Id que não existe simplesmente não abre nada (a limpeza da URL
+  // fica no efeito logo abaixo).
+  const [estabelecimentoSelecionado, setEstabelecimentoSelecionado] =
+    useState(() => {
+      try {
+        const idNegocio = new URLSearchParams(window.location.search).get(
+          'negocio',
+        )
+        if (!idNegocio) return null
+        return (
+          estabelecimentosBase.find((item) => String(item.id) === idNegocio) ??
+          null
+        )
+      } catch {
+        return null
+      }
+    })
   const [cadastroAberto, setCadastroAberto] = useState(false)
+  const [solicitacaoAberta, setSolicitacaoAberta] = useState(false)
+  const [avisoCompartilhar, setAvisoCompartilhar] = useState('')
   const [estabelecimentoEditando, setEstabelecimentoEditando] = useState(null)
   const [fotoPrincipal, setFotoPrincipal] = useState(null)
   const [fotosGaleria, setFotosGaleria] = useState([])
@@ -518,6 +561,40 @@ function App() {
   const [longitudeFormulario, setLongitudeFormulario] = useState('')
   const [statusLocalizacaoFormulario, setStatusLocalizacaoFormulario] =
     useState({ tipo: 'inativo', mensagem: '' })
+
+  // Medição: uma visita por abertura da página (sem dado pessoal).
+  useEffect(() => {
+    registrarVisita()
+  }, [])
+
+  useEffect(() => {
+    const intervalo = setInterval(() => setAgora(new Date()), 60000)
+    return () => clearInterval(intervalo)
+  }, [])
+
+  // Chegada por link direto: registra a abertura do perfil e limpa
+  // da URL um id que não existe, sem quebrar nada.
+  const linkDiretoRegistrado = useRef(false)
+  useEffect(() => {
+    if (linkDiretoRegistrado.current) return
+    linkDiretoRegistrado.current = true
+    const idNegocio = new URLSearchParams(window.location.search).get('negocio')
+    if (!idNegocio) return
+    if (estabelecimentoSelecionado) {
+      registrarEvento('perfil_aberto', {
+        negocio_id: String(estabelecimentoSelecionado.id),
+        negocio_nome: estabelecimentoSelecionado.nome,
+        categoria: estabelecimentoSelecionado.categoria,
+        origem: 'link_direto',
+      })
+    } else {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('negocio')
+      window.history.replaceState(null, '', url)
+    }
+    // Só na abertura da página, com o perfil vindo do link.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     const intervalo = setInterval(() => {
@@ -565,10 +642,14 @@ function App() {
 
   // Fecha os modais com a tecla Escape.
   useEffect(() => {
-    if (!cadastroAberto && !estabelecimentoSelecionado) return
+    if (!cadastroAberto && !solicitacaoAberta && !estabelecimentoSelecionado && !paginaConfianca) return
     function aoTeclar(event) {
       if (event.key !== 'Escape') return
-      if (cadastroAberto) {
+      if (paginaConfianca) {
+        setPaginaConfianca(null)
+      } else if (solicitacaoAberta) {
+        setSolicitacaoAberta(false)
+      } else if (cadastroAberto) {
         setCadastroAberto(false)
         setEstabelecimentoEditando(null)
         setCategoriaFormulario('')
@@ -579,12 +660,12 @@ function App() {
         setFotoPrincipal(null)
         setFotosGaleria([])
       } else {
-        setEstabelecimentoSelecionado(null)
+        fecharPerfil()
       }
     }
     document.addEventListener('keydown', aoTeclar)
     return () => document.removeEventListener('keydown', aoTeclar)
-  }, [cadastroAberto, estabelecimentoSelecionado])
+  }, [cadastroAberto, solicitacaoAberta, estabelecimentoSelecionado, paginaConfianca])
 
   useEffect(() => {
     let cancelado = false
@@ -634,11 +715,13 @@ function App() {
   }, [listaEstabelecimentos])
 
   const resultados = useMemo(() => {
-    const termo = normalizarTexto(busca.trim())
     const raio = raioKm === '' ? null : Number(raioKm)
     const filtrados = listaEstabelecimentos
       .map((item) => ({
         ...item,
+        // true = aberto pelo horário informado; false = fechado;
+        // null = sem horário interpretável (nunca vira "fechado").
+        statusAberto: abertoAgora(item.horario, agora),
         // Distância até a pessoa, quando a localização está ativa e o
         // comércio tem coordenadas. Senão fica null.
         distancia: localizacaoUsuario
@@ -646,20 +729,14 @@ function App() {
           : null,
       }))
       .filter((item) => {
-      const textoBuscavel = normalizarTexto(
-        [
-          item.nome,
-          item.categoria,
-          item.subcategoria,
-          item.descricao,
-          item.bairro,
-          item.local,
-          item.endereco,
-        ]
-          .filter(Boolean)
-          .join(' '),
+      // Busca inteligente: sinônimos locais e tolerância a erro de
+      // digitação ficam em src/busca.js (testável isoladamente).
+      const correspondeTermo = correspondeBusca(item, busca)
+      const correspondeAbertoAgora = passaFiltroAbertoAgora(
+        item,
+        somenteAbertosAgora,
+        agora,
       )
-      const correspondeBusca = !termo || textoBuscavel.includes(termo)
       const correspondeCategoria =
         categoriaSelecionada === 'Todos' ||
         item.categoria === categoriaSelecionada
@@ -680,7 +757,8 @@ function App() {
           (item.distancia !== null && item.distancia <= raio)
 
         return (
-          correspondeBusca &&
+          correspondeTermo &&
+          correspondeAbertoAgora &&
           correspondeCategoria &&
           correspondeSubcategoria &&
           correspondeBairro &&
@@ -731,6 +809,8 @@ function App() {
     ordenacao,
     localizacaoUsuario,
     raioKm,
+    somenteAbertosAgora,
+    agora,
   ])
 
   // Com 341 comércios, mostra um lote por vez. A chave junta busca,
@@ -742,6 +822,7 @@ function App() {
     subcategoriaSelecionada,
     bairroSelecionado,
     somenteFavoritos,
+    somenteAbertosAgora,
     ordenacao,
     localizacaoUsuario,
     raioKm,
@@ -749,6 +830,18 @@ function App() {
   const limiteResultados =
     loteResultados.chave === chaveFiltros ? loteResultados.limite : 24
   const resultadosVisiveis = resultados.slice(0, limiteResultados)
+
+  // Medição da busca: espera a pessoa parar de digitar para registrar
+  // o termo e quantos resultados apareceram. Termo curto demais não
+  // entra, para não poluir com busca pela metade.
+  useEffect(() => {
+    const termo = busca.trim()
+    if (termo.length < 3) return
+    const espera = setTimeout(() => {
+      registrarEvento('busca', { termo, resultados: resultados.length })
+    }, 900)
+    return () => clearTimeout(espera)
+  }, [busca, resultados.length])
   const favoritosValidos = favoritos.filter((id) =>
     listaEstabelecimentos.some((item) => item.id === id),
   )
@@ -762,12 +855,75 @@ function App() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }
 
+  function abrirPerfil(item, origem) {
+    setEstabelecimentoSelecionado(item)
+    setAvisoCompartilhar('')
+    const url = new URL(window.location.href)
+    url.searchParams.set('negocio', String(item.id))
+    window.history.replaceState(null, '', url)
+    registrarEvento('perfil_aberto', {
+      negocio_id: String(item.id),
+      negocio_nome: item.nome,
+      categoria: item.categoria,
+      origem,
+    })
+  }
+
+  function fecharPerfil() {
+    setEstabelecimentoSelecionado(null)
+    setAvisoCompartilhar('')
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('negocio')) {
+      url.searchParams.delete('negocio')
+      window.history.replaceState(null, '', url)
+    }
+  }
+
+  function linkDoPerfil(item) {
+    return montarLinkPerfil(item, window.location.href)
+  }
+
+  // Compartilhar o perfil: usa a folha de compartilhamento do
+  // aparelho quando existe (WhatsApp, Instagram etc.); sem ela,
+  // copia o link. O botao de WhatsApp ao lado cobre o resto.
+  async function compartilharPerfil(item) {
+    const link = linkDoPerfil(item)
+    const texto = `Olha o ${item.nome} no PertoDaqui, o guia de comércios de Russas:`
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `${item.nome} no PertoDaqui`, text: texto, url: link })
+        registrarEvento('perfil_compartilhado', {
+          negocio_id: String(item.id),
+          negocio_nome: item.nome,
+          metodo: 'aparelho',
+        })
+        return
+      }
+      throw new Error('sem compartilhamento do aparelho')
+    } catch (erro) {
+      // Pessoa cancelou a folha de compartilhamento: nao insiste.
+      if (erro?.name === 'AbortError') return
+      try {
+        await navigator.clipboard.writeText(link)
+        setAvisoCompartilhar('Link do perfil copiado!')
+        registrarEvento('perfil_compartilhado', {
+          negocio_id: String(item.id),
+          negocio_nome: item.nome,
+          metodo: 'copiar_link',
+        })
+      } catch {
+        setAvisoCompartilhar(`Copie o link do perfil: ${link}`)
+      }
+    }
+  }
+
   function limparFiltros() {
     setBusca('')
     setCategoriaSelecionada('Todos')
     setSubcategoriaSelecionada('')
     setBairroSelecionado('')
     setSomenteFavoritos(false)
+    setSomenteAbertosAgora(false)
     setRaioKm('')
     setOrdenacao('recomendados')
   }
@@ -825,18 +981,6 @@ function App() {
     }
   }
 
-  function abrirNovoCadastro() {
-    setEstabelecimentoEditando(null)
-    setCategoriaFormulario('')
-    setSubcategoriaFormulario('')
-    setLatitudeFormulario('')
-    setLongitudeFormulario('')
-    setStatusLocalizacaoFormulario({ tipo: 'inativo', mensagem: '' })
-    setFotoPrincipal(null)
-    setFotosGaleria([])
-    setMenuAberto(false)
-    setCadastroAberto(true)
-  }
 
   function fecharCadastro() {
     setCadastroAberto(false)
@@ -848,6 +992,32 @@ function App() {
     setStatusLocalizacaoFormulario({ tipo: 'inativo', mensagem: '' })
     setFotoPrincipal(null)
     setFotosGaleria([])
+  }
+
+  function abrirSolicitacao() {
+    registrarEvento('clique_divulgar')
+    setMenuAberto(false)
+    setSolicitacaoAberta(true)
+  }
+
+  function fecharSolicitacao() {
+    setSolicitacaoAberta(false)
+  }
+
+  function enviarSolicitacao(event) {
+    event.preventDefault()
+    const dados = new FormData(event.currentTarget)
+    const campos = Object.fromEntries(
+      ['nome', 'categoria', 'bairro', 'whatsapp', 'instagram', 'horario'].map(
+        (nome) => [nome, String(dados.get(nome) ?? '').trim()],
+      ),
+    )
+    window.open(
+      montarLinkSolicitacao(campos, WHATSAPP_PERTO_DAQUI),
+      '_blank',
+      'noopener,noreferrer',
+    )
+    fecharSolicitacao()
   }
 
   function abrirEdicao(item) {
@@ -867,7 +1037,7 @@ function App() {
     setStatusLocalizacaoFormulario({ tipo: 'inativo', mensagem: '' })
     setFotoPrincipal(null)
     setFotosGaleria([])
-    setEstabelecimentoSelecionado(null)
+    fecharPerfil()
     setCadastroAberto(true)
   }
 
@@ -1075,13 +1245,13 @@ function App() {
           <a className="nav-ativo" href="#inicio" onClick={voltarAoTopo}>Início</a>
           <a href="#explorar" onClick={() => setMenuAberto(false)}>Explorar</a>
           <a href="#sobre" onClick={() => setMenuAberto(false)}>Sobre nós</a>
-          <button type="button" className="nav-divulgar" onClick={abrirNovoCadastro}>
+          <button type="button" className="nav-divulgar" onClick={abrirSolicitacao}>
             <Store size={16} /> Divulgar meu negócio
           </button>
         </nav>
 
         <div className="acoes-topo">
-          <button className="botao-anunciar" onClick={abrirNovoCadastro}>
+          <button className="botao-anunciar" onClick={abrirSolicitacao}>
             <Store size={17} />
             Divulgar meu negócio
           </button>
@@ -1104,6 +1274,9 @@ function App() {
             <img
               src={anuncios[indiceAnuncio].imagem}
               alt={anuncios[indiceAnuncio].titulo}
+              width="1136"
+              height="100"
+              decoding="async"
             />
           </div>
         </div>
@@ -1202,12 +1375,15 @@ function App() {
             <button
               type="button"
               className="hero-vitrine-imagem"
-              onClick={() => estabelecimentoVitrine && setEstabelecimentoSelecionado(estabelecimentoVitrine)}
+              onClick={() => estabelecimentoVitrine && abrirPerfil(estabelecimentoVitrine, 'vitrine')}
               aria-label={estabelecimentoVitrine ? `Ver perfil de ${estabelecimentoVitrine.nome}` : "Conheça os estabelecimentos da sua cidade"}
             >
               <img
                 src={estabelecimentoVitrine?.imagemSrc || "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600"}
                 alt={estabelecimentoVitrine ? estabelecimentoVitrine.nome : "Ambiente de estabelecimento local"}
+                width="1600"
+                height="1200"
+                decoding="async"
               />
             </button>
 
@@ -1395,6 +1571,26 @@ function App() {
                 <Heart size={16} fill={somenteFavoritos ? 'currentColor' : 'none'} />
                 Só favoritos ({favoritosValidos.length})
               </button>
+
+              <div className="filtro-aberto-agora">
+                <button
+                  type="button"
+                  className={`filtro-favoritos ${somenteAbertosAgora ? 'filtro-favoritos-ativo' : ''}`}
+                  aria-pressed={somenteAbertosAgora}
+                  onClick={() =>
+                    setSomenteAbertosAgora((atual) => !atual)
+                  }
+                >
+                  <Clock size={16} /> Aberto agora
+                </button>
+                {somenteAbertosAgora && (
+                  <span className="ajuda-filtro-raio">
+                    Só some quem tem horário cadastrado e está fechado
+                    agora. Quem ainda não informou o horário continua
+                    aparecendo, marcado como “horário não informado”.
+                  </span>
+                )}
+              </div>
             </div>
           )}
 
@@ -1468,6 +1664,16 @@ function App() {
                     )}
                   </div>
                   <p>{descricaoExibida(item)}</p>
+                  {somenteAbertosAgora &&
+                    (item.statusAberto === true ? (
+                      <span className="card-aberto-agora">
+                        <Clock size={14} /> Aberto agora
+                      </span>
+                    ) : (
+                      <span className="card-sem-localizacao">
+                        Horário não informado
+                      </span>
+                    ))}
                   {localizacaoUsuario &&
                     (item.distancia !== null ? (
                       <span className="card-distancia">
@@ -1485,12 +1691,19 @@ function App() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Como chegar em ${item.nome} pelo Google Maps`}
-                      onClick={(event) => event.stopPropagation()}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        registrarEvento('clique_como_chegar', {
+                          negocio_id: String(item.id),
+                          negocio_nome: item.nome,
+                          origem: 'card',
+                        })
+                      }}
                     >
                       <MapPin size={15} />
                       {item.bairro ? `${item.bairro}, Russas` : item.local}
                     </a>
-                    <button aria-label={`Ver ${item.nome}`} onClick={() => setEstabelecimentoSelecionado(item)}><ArrowUpRight size={19} /></button>
+                    <button aria-label={`Ver ${item.nome}`} onClick={() => abrirPerfil(item, 'card')}><ArrowUpRight size={19} /></button>
                   </div>
                 </div>
               </article>
@@ -1592,9 +1805,67 @@ function App() {
             <h2>Seu negócio merece ser descoberto.</h2>
             <p>Faça parte da plataforma que aproxima pessoas e negócios da região.</p>
           </div>
-          <button onClick={abrirNovoCadastro}>Quero divulgar meu negócio <ArrowRight size={18} /></button>
+          <button onClick={abrirSolicitacao}>Quero divulgar meu negócio <ArrowRight size={18} /></button>
         </section>
       </main>
+
+      {solicitacaoAberta && (
+        <div className="modal-fundo" onClick={fecharSolicitacao}>
+          <section
+            className="modal-detalhes formulario-cadastro"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              className="modal-fechar"
+              type="button"
+              onClick={fecharSolicitacao}
+              aria-label="Fechar solicitação"
+            >
+              ×
+            </button>
+            <div className="modal-conteudo">
+              <span className="card-categoria">DIVULGUE SEU NEGÓCIO</span>
+              <h2>Adicionar meu negócio</h2>
+              <p>
+                Preencha rapidinho: ao enviar, abre o WhatsApp com seus dados
+                prontos. Depois é só anexar uma foto do negócio na conversa.
+                Seu perfil é publicado para todos verem.
+              </p>
+              <form className="formulario-estabelecimento" onSubmit={enviarSolicitacao}>
+                <label>Nome do negócio
+                  <input name="nome" required maxLength="80" placeholder="Ex.: Borracharia do Zé" />
+                </label>
+                <label>Categoria
+                  <select name="categoria" required defaultValue="">
+                    <option value="">Selecione uma categoria</option>
+                    {categorias.filter((categoria) => categoria.nome !== 'Todos').map((categoria) => (
+                      <option key={categoria.nome} value={categoria.nome}>{categoria.nome}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>Bairro
+                  <input name="bairro" required maxLength="60" placeholder="Ex.: Centro" />
+                </label>
+                <label>WhatsApp do negócio
+                  <input name="whatsapp" required inputMode="tel" maxLength="20" placeholder="Ex.: (88) 99999-9999" />
+                </label>
+                <label>Instagram (opcional)
+                  <input name="instagram" maxLength="60" placeholder="Ex.: @meunegocio" />
+                </label>
+                <label>Horário de funcionamento (opcional)
+                  <input name="horario" maxLength="80" placeholder="Ex.: Seg a sáb, 8h às 18h" />
+                </label>
+                <button className="botao-cancelar-formulario" type="button" onClick={fecharSolicitacao}>
+                  Cancelar
+                </button>
+                <button className="modal-whatsapp" type="submit">
+                  <MessageCircle size={18} /> Enviar pelo WhatsApp
+                </button>
+              </form>
+            </div>
+          </section>
+        </div>
+      )}
 
       {cadastroAberto && (
         <div className="modal-fundo" onClick={fecharCadastro}>
@@ -1823,14 +2094,14 @@ function App() {
       )}
 
       {estabelecimentoSelecionado && (
-        <div className="modal-fundo" onClick={() => setEstabelecimentoSelecionado(null)}>
+        <div className="modal-fundo" onClick={fecharPerfil}>
           <section
             className="modal-detalhes"
             onClick={(event) => event.stopPropagation()}
           >
             <button
               className="modal-fechar"
-              onClick={() => setEstabelecimentoSelecionado(null)}
+              onClick={fecharPerfil}
               aria-label="Fechar detalhes"
             >
               ×
@@ -1873,6 +2144,13 @@ function App() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Como chegar em ${estabelecimentoSelecionado.nome} pelo Google Maps`}
+                    onClick={() =>
+                      registrarEvento('clique_como_chegar', {
+                        negocio_id: String(estabelecimentoSelecionado.id),
+                        negocio_nome: estabelecimentoSelecionado.nome,
+                        origem: 'perfil_endereco',
+                      })
+                    }
                   >
                     {estabelecimentoSelecionado.endereco ||
                       estabelecimentoSelecionado.local ||
@@ -1960,6 +2238,77 @@ function App() {
                 <Pencil size={16} />
               </button>
 
+              <div className="modal-compartilhar">
+                <button
+                  type="button"
+                  className="botao-compartilhar"
+                  onClick={() => compartilharPerfil(estabelecimentoSelecionado)}
+                >
+                  <Share2 size={17} /> Compartilhar perfil
+                </button>
+                <a
+                  className="botao-compartilhar botao-compartilhar-whatsapp"
+                  href={`https://wa.me/?text=${encodeURIComponent(`Olha o ${estabelecimentoSelecionado.nome} no PertoDaqui, o guia de comércios de Russas: ${linkDoPerfil(estabelecimentoSelecionado)}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    registrarEvento('perfil_compartilhado', {
+                      negocio_id: String(estabelecimentoSelecionado.id),
+                      negocio_nome: estabelecimentoSelecionado.nome,
+                      metodo: 'whatsapp',
+                    })
+                  }
+                >
+                  <MessageCircle size={17} /> Enviar no WhatsApp
+                </a>
+              </div>
+              {avisoCompartilhar && (
+                <p className="aviso-compartilhar" role="status">
+                  {avisoCompartilhar}
+                </p>
+              )}
+
+              <div className="modal-confianca">
+                <a
+                  className="botao-confianca"
+                  href={montarLinkConfianca(
+                    estabelecimentoSelecionado,
+                    'dono',
+                    WHATSAPP_PERTO_DAQUI,
+                    window.location.href,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    registrarEvento('clique_reivindicar_perfil', {
+                      negocio_id: String(estabelecimentoSelecionado.id),
+                      negocio_nome: estabelecimentoSelecionado.nome,
+                    })
+                  }
+                >
+                  <BadgeCheck size={16} /> Sou o dono deste negócio
+                </a>
+                <a
+                  className="botao-confianca"
+                  href={montarLinkConfianca(
+                    estabelecimentoSelecionado,
+                    'erro',
+                    WHATSAPP_PERTO_DAQUI,
+                    window.location.href,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    registrarEvento('clique_avisar_erro', {
+                      negocio_id: String(estabelecimentoSelecionado.id),
+                      negocio_nome: estabelecimentoSelecionado.nome,
+                    })
+                  }
+                >
+                  <Flag size={16} /> Avisar informação errada
+                </a>
+              </div>
+
               <a
                 className="modal-como-chegar"
                 href={linkComoChegar(
@@ -1969,6 +2318,13 @@ function App() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Como chegar em ${estabelecimentoSelecionado.nome} pelo Google Maps`}
+                onClick={() =>
+                  registrarEvento('clique_como_chegar', {
+                    negocio_id: String(estabelecimentoSelecionado.id),
+                    negocio_nome: estabelecimentoSelecionado.nome,
+                    origem: 'perfil',
+                  })
+                }
               >
                 <Navigation size={18} /> Como chegar
               </a>
@@ -1979,6 +2335,13 @@ function App() {
                   href={`https://wa.me/${estabelecimentoSelecionado.telefone.replace(/\D/g, '')}?text=${encodeURIComponent(`Olá! Encontrei ${estabelecimentoSelecionado.nome} no PertoDaqui e gostaria de mais informações.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    registrarEvento('clique_whatsapp', {
+                      negocio_id: String(estabelecimentoSelecionado.id),
+                      negocio_nome: estabelecimentoSelecionado.nome,
+                      categoria: estabelecimentoSelecionado.categoria,
+                    })
+                  }
                 >
                   Conversar pelo WhatsApp
                 </a>
@@ -1992,12 +2355,164 @@ function App() {
         </div>
       )}
 
+      {paginaConfianca && (
+        <div className="modal-fundo" onClick={() => setPaginaConfianca(null)}>
+          <section
+            className="modal-detalhes pagina-confianca"
+            role="dialog"
+            aria-modal="true"
+            aria-label={
+              paginaConfianca === 'contato'
+                ? 'Contato do PertoDaqui'
+                : paginaConfianca === 'privacidade'
+                  ? 'Privacidade no PertoDaqui'
+                  : 'Termos de uso do PertoDaqui'
+            }
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              className="modal-fechar"
+              type="button"
+              onClick={() => setPaginaConfianca(null)}
+              aria-label="Fechar página"
+            >
+              ×
+            </button>
+            <div className="modal-conteudo">
+              {paginaConfianca === 'contato' && (
+                <>
+                  <span className="card-categoria">CONTATO</span>
+                  <h2>Fale com o PertoDaqui</h2>
+                  <p>
+                    O PertoDaqui é um guia de comércios e serviços de
+                    Russas, Ceará, feito para aproximar quem procura de
+                    quem oferece, aqui mesmo na cidade.
+                  </p>
+                  <p>
+                    Para adicionar seu negócio, completar um perfil,
+                    corrigir uma informação ou pedir a remoção de um
+                    perfil, chame no WhatsApp. É por lá que a gente
+                    resolve, sem cadastro e sem senha nesta fase.
+                  </p>
+                  <a
+                    className="modal-whatsapp"
+                    href={montarLinkWhatsApp(
+                      WHATSAPP_PERTO_DAQUI,
+                      'Olá! Quero falar com o PertoDaqui.',
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MessageCircle size={18} /> Chamar no WhatsApp
+                  </a>
+                </>
+              )}
+
+              {paginaConfianca === 'privacidade' && (
+                <>
+                  <span className="card-categoria">PRIVACIDADE</span>
+                  <h2>Como seus dados são tratados</h2>
+                  <p>
+                    <strong>Dados dos negócios.</strong> Parte dos perfis
+                    veio de dados públicos do OpenStreetMap (©
+                    OpenStreetMap contributors). Quando o comerciante
+                    envia os dados pelo WhatsApp — nome do negócio,
+                    categoria, bairro, WhatsApp, Instagram, horário e
+                    foto —, essas informações são usadas para publicar e
+                    completar o perfil dele no PertoDaqui.
+                  </p>
+                  <p>
+                    <strong>Sua localização.</strong> O botão “Perto de
+                    mim” só pede a localização quando você toca nele.
+                    Ela fica apenas na memória da página enquanto a aba
+                    está aberta, não é salva no aparelho e não é enviada
+                    para o PertoDaqui.
+                  </p>
+                  <p>
+                    <strong>Medição de uso.</strong> Para saber o que o
+                    povo de Russas procura, o site pode registrar de
+                    forma agregada visitas, termos buscados e cliques em
+                    WhatsApp e “Como chegar”, sem coletar seu nome,
+                    telefone ou localização.
+                  </p>
+                  <p>
+                    <strong>Favoritos e edições locais.</strong> Favoritos
+                    e ajustes feitos neste aparelho ficam salvos só no
+                    seu navegador.
+                  </p>
+                  <p>
+                    <strong>Correção e remoção.</strong> Se você é dono de
+                    um negócio e quer corrigir ou remover o perfil, ou se
+                    encontrou uma informação errada, chame no WhatsApp
+                    pelo botão “Contato” aqui embaixo ou pelos botões no
+                    próprio perfil. A gente corrige ou remove.
+                  </p>
+                </>
+              )}
+
+              {paginaConfianca === 'termos' && (
+                <>
+                  <span className="card-categoria">TERMOS DE USO</span>
+                  <h2>Regras simples do PertoDaqui</h2>
+                  <p>
+                    O PertoDaqui é um guia para encontrar comércios e
+                    serviços em Russas, Ceará. A negociação, o pagamento
+                    e a entrega acontecem direto entre você e o negócio,
+                    pelo WhatsApp ou no local. O PertoDaqui não vende
+                    produtos nem recebe pagamento pelas compras.
+                  </p>
+                  <p>
+                    As informações dos perfis vêm de dados públicos do
+                    OpenStreetMap e do que cada comerciante envia. A
+                    gente confere o que dá, mas horário, preço e
+                    disponibilidade podem mudar: confirme com o negócio
+                    antes de ir.
+                  </p>
+                  <p>
+                    Imagens marcadas como “Imagem ilustrativa” são só para
+                    ilustrar o ramo e não são a foto real do lugar.
+                    Destaques marcados como “Destaque de demonstração”
+                    são exemplos de como a vitrine funciona.
+                  </p>
+                  <p>
+                    Se você é dono de um negócio, pode reivindicar e
+                    completar seu perfil pelo botão “Sou o dono deste
+                    negócio” no perfil, ou pedir correção e remoção pelo
+                    WhatsApp. Informações falsas ou de negócio que não é
+                    seu podem ser removidas.
+                  </p>
+                  <p>
+                    Nesta fase, o PertoDaqui ainda está em construção e
+                    validação em Russas. Recursos podem mudar conforme a
+                    gente aprende com comerciantes e clientes da cidade.
+                  </p>
+                </>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
+
       <footer className="rodape">
         <a className="marca" href="#inicio" onClick={voltarAoTopo} aria-label="PertoDaqui — voltar ao início">
           <span className="marca-simbolo"><MapPin size={21} /></span>
           <span>Perto<span className="marca-destaque">Daqui</span></span>
         </a>
         <p>Descubra o que tem por perto.</p>
+        <nav className="rodape-links" aria-label="Contato, privacidade e termos">
+          <button type="button" onClick={() => setPaginaConfianca('contato')}>
+            Contato
+          </button>
+          <button
+            type="button"
+            onClick={() => setPaginaConfianca('privacidade')}
+          >
+            Privacidade
+          </button>
+          <button type="button" onClick={() => setPaginaConfianca('termos')}>
+            Termos de uso
+          </button>
+        </nav>
         <span>© {new Date().getFullYear()} PertoDaQui</span>
         <span className="rodape-atribuicao">
           Dados de lugares: ©{' '}
