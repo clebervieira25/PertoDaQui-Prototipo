@@ -34,6 +34,7 @@ import {
 } from 'lucide-react'
 import './App.css'
 import comerciosImportados from './data/comerciosImportados.json'
+import espetinhosChurrascarias from './data/espetinhosChurrascarias.json'
 import { buscarImagem } from './imageStorage'
 import {
   coordenadasValidas,
@@ -134,7 +135,31 @@ const miGlowNails = {
   fonte: 'Cadastro PertoDaqui',
 }
 
-const estabelecimentosBase = [miGlowNails, ...estabelecimentosImportados]
+// Espetinhos e churrascarias da varredura de 27/12/2026 (Google,
+// Instagram e Facebook), conferidos contra a base para não duplicar.
+// Todos numa subcategoria só: "Espetinho e churrascaria". Foto só
+// real do estabelecimento (public/images/); sem foto real, o campo
+// imagem fica vazio e o site usa o tratamento padrão.
+const estabelecimentosVarredura = espetinhosChurrascarias.map((item) => ({
+  ...item,
+  nota: '',
+  destaque: '',
+  imagem: item.imagem
+    ? `${import.meta.env.BASE_URL}images/${item.imagem}`
+    : '',
+  imagemId: null,
+  galeria: item.imagem
+    ? [`${import.meta.env.BASE_URL}images/${item.imagem}`]
+    : [],
+  galeriaIds: [],
+  tiktok: '',
+}))
+
+const estabelecimentosBase = [
+  miGlowNails,
+  ...estabelecimentosVarredura,
+  ...estabelecimentosImportados,
+]
 
 const idsBase = new Set(estabelecimentosBase.map((item) => item.id))
 
@@ -2157,7 +2182,8 @@ const subcategoriasPorCategoria = {
   'Alimentação': [
     'Restaurante', 'Pizzaria', 'Hamburgueria', 'Lanchonete',
     'Cafeteria', 'Padaria', 'Doceria', 'Sorveteria',
-    'Açaíteria', 'Bar', 'Marmitaria', 'Frigorífico e carnes'
+    'Açaíteria', 'Bar', 'Marmitaria', 'Frigorífico e carnes',
+    'Espetinho e churrascaria'
   ],
   'Comércio': [
     'Loja de roupas', 'Loja de calçados', 'Mercado',
