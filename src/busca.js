@@ -214,6 +214,18 @@ export function correspondeBusca(item, termoDigitado) {
   // caminho mais direto.
   if (textoBuscavel.includes(termo)) return true
 
+  // Espaço não importa (pedido do Cleber em 28/12/2026): compara
+  // também sem nenhum espaço dos dois lados, então
+  // "pizzariafreitas", "pizzaria freitas" e "pizzaria  freitas"
+  // encontram o mesmo estabelecimento.
+  const termoSemEspaco = termo.replace(/\s+/g, '')
+  if (
+    termoSemEspaco &&
+    textoBuscavel.replace(/\s+/g, '').includes(termoSemEspaco)
+  ) {
+    return true
+  }
+
   return termo
     .split(' ')
     .filter(Boolean)

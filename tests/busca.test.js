@@ -103,6 +103,20 @@ describe('busca inteligente', () => {
     assert.equal(correspondeBusca(manicure, ''), true)
   })
 
+  it('ignora espaços: nome sem espaço acha do mesmo jeito', () => {
+    const pizzaria = {
+      nome: 'Pizzaria Freitas',
+      categoria: 'Alimentação',
+      subcategoria: 'Pizzaria',
+      bairro: 'Centro',
+    }
+    assert.equal(correspondeBusca(pizzaria, 'pizzariafreitas'), true)
+    assert.equal(correspondeBusca(pizzaria, 'pizzaria freitas'), true)
+    assert.equal(correspondeBusca(pizzaria, 'pizzaria  freitas'), true)
+    assert.equal(correspondeBusca(manicure, 'miglow'), true)
+    assert.equal(correspondeBusca(pizzaria, 'pizzariaxyz'), false)
+  })
+
   it('busca com várias palavras exige todas as ideias', () => {
     assert.equal(correspondeBusca(manicure, 'manicure centro'), true)
     assert.equal(correspondeBusca(manicure, 'manicure pizzaria'), false)
