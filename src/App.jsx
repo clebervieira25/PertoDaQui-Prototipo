@@ -36,6 +36,7 @@ import './App.css'
 import comerciosImportados from './data/comerciosImportados.json'
 import espetinhosChurrascarias from './data/espetinhosChurrascarias.json'
 import alimentacaoVarredura from './data/alimentacaoVarredura.json'
+import varreduraGeral from './data/varreduraGeral.json'
 import { buscarImagem } from './imageStorage'
 import {
   coordenadasValidas,
@@ -141,7 +142,7 @@ const miGlowNails = {
 // Todos numa subcategoria só: "Espetinho e churrascaria". Foto só
 // real do estabelecimento (public/images/); sem foto real, o campo
 // imagem fica vazio e o site usa o tratamento padrão.
-const estabelecimentosVarredura = [...espetinhosChurrascarias, ...alimentacaoVarredura].map((item) => ({
+const estabelecimentosVarredura = [...espetinhosChurrascarias, ...alimentacaoVarredura, ...varreduraGeral].map((item) => ({
   ...item,
   nota: '',
   destaque: '',
