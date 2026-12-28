@@ -298,7 +298,9 @@ a {
 .hero-visual > img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #ffffff;
   border-radius: 20px;
   box-shadow: 0 20px 45px #183c3020;
 }
@@ -516,7 +518,7 @@ a {
 }
 
 .card-estabelecimento:hover .card-foto img {
-  transform: scale(1.04);
+  transform: none;
 }
 
 .selo-card {
@@ -980,7 +982,9 @@ button, input {
   display: block;
   width: 100%;
   height: 250px;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #ffffff;
 }
 
 .modal-conteudo {
@@ -1386,7 +1390,9 @@ a.modal-whatsapp:hover {
 .modal-galeria-imagens img {
   width: 100%;
   height: 100px;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #ffffff;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -1462,7 +1468,9 @@ a.modal-whatsapp:hover {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #ffffff;
   border-radius: 20px;
   box-shadow: 0 20px 45px #183c3020;
 }
@@ -1531,7 +1539,9 @@ a.modal-whatsapp:hover {
   width: 100%;
   height: 100%;
   min-height: 100px;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #ffffff;
 }
 
 .anuncio-controles {
@@ -2439,7 +2449,9 @@ a.modal-whatsapp:hover {
 .hero-vitrine-imagem img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #ffffff;
   border-radius: 24px;
 }
 
@@ -3032,7 +3044,7 @@ a.modal-whatsapp:hover {
 }
 .categoria-destaque:hover { border-color: var(--verde); background: #ffffff; }
 
-/* Trilho horizontal de cards (novos / perto de você). */
+/* Trilho horizontal de cards (perto de você). */
 .trilho-cards {
   display: grid;
   grid-auto-flow: column;
@@ -3059,16 +3071,18 @@ a.modal-whatsapp:hover {
 .card-foto {
   flex: none;
   width: 128px;
-  height: auto;
-  min-height: 128px;
-  align-self: stretch;
+  height: 128px;
+  align-self: flex-start;
   position: relative;
-  background: var(--verde-claro);
+  background: #ffffff;
+  overflow: hidden;
 }
 .card-foto img.card-foto-imagem {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #ffffff;
   display: block;
 }
 .selo-card.selo-novo {
@@ -3249,7 +3263,7 @@ select:focus-visible {
   .categorias-destaque { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .categoria-destaque { min-height: 52px; padding: 10px 12px; font-size: 12.5px; }
   .trilho-cards { grid-auto-columns: minmax(292px, 88vw); }
-  .card-foto { width: 104px; min-height: 104px; }
+  .card-foto { width: 104px; height: 104px; min-height: 104px; }
   .card-info { padding: 12px 13px; }
   .card-titulo-linha h4 { font-size: 15px; }
   .card-acao { min-height: 42px; padding: 8px 12px; }

@@ -1209,8 +1209,8 @@ function App() {
 
 
   // Blocos de destaque da home (sem inventar popularidade):
-  // categorias com contagem real, novos das varreduras de
-  // 27/12/2026 e, com localização ativa, os mais perto de você.
+  // categorias com contagem real e, com localização ativa,
+  // os mais perto de você.
   const contagemCategorias = useMemo(() => {
     const contagem = new Map()
     for (const item of listaEstabelecimentos) {
@@ -1218,19 +1218,6 @@ function App() {
     }
     return contagem
   }, [listaEstabelecimentos])
-  const novosDestaque = useMemo(
-    () =>
-      listaEstabelecimentos
-        .filter((item) => item.novo)
-        .sort(
-          (a, b) =>
-            (b.imagem ? 1 : 0) - (a.imagem ? 1 : 0) ||
-            (b.telefone ? 1 : 0) - (a.telefone ? 1 : 0) ||
-            a.nome.localeCompare(b.nome, 'pt-BR'),
-        )
-        .slice(0, 12),
-    [listaEstabelecimentos],
-  )
   const pertoDestaque = useMemo(() => {
     if (!localizacaoUsuario) return []
     return listaEstabelecimentos
@@ -1527,31 +1514,6 @@ function App() {
               </div>
             )}
 
-            <div className="bloco-destaque">
-              <div className="bloco-cabecalho">
-                <div>
-                  <span className="sobretitulo">NOVOS NO PERTODAQUI</span>
-                  <h2>Entraram nas varreduras de dezembro</h2>
-                </div>
-                <button type="button" className="ver-todos" onClick={() => escolherCategoria('Todos')}>
-                  Ver todos <ArrowRight size={17} />
-                </button>
-              </div>
-              <div className="trilho-cards">
-                {novosDestaque.map((item) => (
-                  <CardEstabelecimento
-                    key={item.id}
-                    item={item}
-                    imagensCarregadas={imagensCarregadas}
-                    favorito={favoritos.includes(item.id)}
-                    aoAlternarFavorito={alternarFavorito}
-                    aoAbrir={(selecionado) => abrirPerfil(selecionado, 'novos')}
-                    localizacaoUsuario={localizacaoUsuario}
-                    agora={agora}
-                  />
-                ))}
-              </div>
-            </div>
           </section>
         )}
 
