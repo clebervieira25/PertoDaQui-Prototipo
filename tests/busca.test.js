@@ -134,6 +134,10 @@ describe('aberto agora', () => {
     assert.equal(abertoAgora('Mo-Sa 08:00-18:00', segunda20h), false)
     assert.equal(abertoAgora('Mo-Sa 08:00-18:00', domingo10h), false)
     assert.equal(abertoAgora('24/7', domingo10h), true)
+    assert.equal(
+      abertoAgora('Aberto 24 horas, todos os dias', domingo10h),
+      true,
+    )
     assert.equal(abertoAgora('Mo, We-Su 17:30-22:30', segunda20h), true)
   })
 

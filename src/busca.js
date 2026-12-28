@@ -326,7 +326,10 @@ function diasDoTrecho(trecho) {
 export function abertoAgora(horario, agora = new Date()) {
   const textoOriginal = String(horario ?? '').trim()
   if (!textoOriginal) return null
-  if (normalizarTexto(textoOriginal) === '24 7') return true
+  const textoNormalizado = normalizarTexto(textoOriginal)
+  if (textoNormalizado === '24 7' || textoNormalizado.includes('24 horas')) {
+    return true
+  }
 
   const diaHoje = agora.getDay()
   const minutosAgora = agora.getHours() * 60 + agora.getMinutes()
