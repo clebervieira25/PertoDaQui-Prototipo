@@ -40,6 +40,7 @@ import comerciosImportados from './data/comerciosImportados.json'
 import espetinhosChurrascarias from './data/espetinhosChurrascarias.json'
 import alimentacaoVarredura from './data/alimentacaoVarredura.json'
 import varreduraGeral from './data/varreduraGeral.json'
+import varredura28dez from './data/varredura28dez.json'
 import agendaCultural from './data/agendaCultural.json'
 import { buscarImagem } from './imageStorage'
 import {
@@ -158,7 +159,7 @@ const miGlowNails = {
 // Todos numa subcategoria só: "Espetinho e churrascaria". Foto só
 // real do estabelecimento (public/images/); sem foto real, o campo
 // imagem fica vazio e o site usa o tratamento padrão.
-const estabelecimentosVarredura = [...espetinhosChurrascarias, ...alimentacaoVarredura, ...varreduraGeral].map((item) => ({
+const estabelecimentosVarredura = [...espetinhosChurrascarias, ...alimentacaoVarredura, ...varreduraGeral, ...varredura28dez].map((item) => ({
   ...item,
   nota: '',
   destaque: '',
@@ -2720,7 +2721,7 @@ const subcategoriasPorCategoria = {
     'Espetinho e churrascaria', 'Pastelaria'
   ],
   'Comércio': [
-    'Loja de roupas', 'Loja de calçados', 'Mercado',
+    'Loja de roupas', 'Loja de calçados', 'Mercado', 'Mercadinho', 'Supermercado', 'Bodega', 'Mercantil',
     'Mercearia', 'Eletrônicos', 'Móveis', 'Cosméticos',
     'Papelaria', 'Material esportivo', 'Brinquedos', 'Presentes',
     'Ótica', 'Artigos para bebê', 'Arte e artesanato',
@@ -2733,7 +2734,7 @@ const subcategoriasPorCategoria = {
   'Saúde e bem-estar': [
     'Clínica médica', 'Odontologia', 'Farmácia',
     'Academia', 'Fisioterapia', 'Psicologia',
-    'Nutrição', 'Laboratório'
+    'Nutrição', 'Personal trainer', 'Laboratório'
   ],
   'Serviços': [
     'Eletricista', 'Encanador', 'Mecânico',
@@ -2750,11 +2751,11 @@ const subcategoriasPorCategoria = {
   'Casa e construção': [
     'Material de construção', 'Imobiliária',
     'Arquitetura', 'Engenharia', 'Decoração',
-    'Móveis planejados', 'Pintura', 'Vidraçaria', 'Metalúrgica',
+    'Móveis planejados', 'Pintura', 'Pedreiro', 'Vidraçaria', 'Metalúrgica',
     'Gás de cozinha', 'Energia solar', 'Produtos de limpeza'
   ],
   'Automotivo': [
-    'Oficina mecânica', 'Lava-jato', 'Autopeças',
+    'Oficina mecânica', 'Oficina de moto', 'Lava-jato', 'Estética automotiva', 'Autopeças',
     'Borracharia', 'Autoelétrica', 'Funilaria',
     'Acessórios automotivos', 'Posto de combustível',
     'Concessionária e loja de veículos'
