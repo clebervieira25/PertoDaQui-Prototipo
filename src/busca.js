@@ -353,10 +353,12 @@ export function abertoAgora(horario, agora = new Date()) {
   return interpretouAlgumaRegra ? false : null
 }
 
-// Filtro "aberto agora": só exclui quem tem horário interpretável e
-// está fechado. Quem não informou horário continua aparecendo, para
-// a falta de dado não virar uma afirmação falsa de fechamento.
+// Filtro "aberto agora" (pedido do Cleber em 28/12/2026): com o
+// filtro ativo, só aparece quem tem horário de funcionamento
+// cadastrado e interpretável e está aberto neste momento. Quem não
+// informou horário não aparece com o filtro ativo, e quem tem
+// horário mas está fechado também não. Desativado, lista normal.
 export function passaFiltroAbertoAgora(item, filtroAtivo, agora = new Date()) {
   if (!filtroAtivo) return true
-  return abertoAgora(item?.horario, agora) !== false
+  return abertoAgora(item?.horario, agora) === true
 }

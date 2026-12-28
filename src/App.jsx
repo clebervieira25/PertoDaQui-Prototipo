@@ -856,6 +856,17 @@ function App() {
     }
   }, [listaEstabelecimentos])
 
+  // Quantos têm horário de funcionamento cadastrado e interpretável:
+  // é a base honesta do filtro "Aberto agora" (sem horário, não
+  // aparece com o filtro ativo; nenhum horário é inventado).
+  const totalComHorario = useMemo(
+    () =>
+      listaEstabelecimentos.filter(
+        (item) => abertoAgora(item.horario, agora) !== null,
+      ).length,
+    [listaEstabelecimentos, agora],
+  )
+
   const bairros = useMemo(() => {
     const nomes = listaEstabelecimentos
       .map((item) => item.bairro?.trim())
@@ -1698,9 +1709,11 @@ function App() {
                 </button>
                 {somenteAbertosAgora && (
                   <span className="ajuda-filtro-raio">
-                    Só some quem tem horário cadastrado e está fechado
-                    agora. Quem ainda não informou o horário continua
-                    aparecendo, marcado como “horário não informado”.
+                    Mostrando só quem tem horário de funcionamento
+                    cadastrado e está aberto agora ({totalComHorario} de{' '}
+                    {listaEstabelecimentos.length} têm horário cadastrado).
+                    Quem não informou o horário não aparece com este filtro
+                    ativo.
                   </span>
                 )}
               </div>
@@ -1754,9 +1767,11 @@ function App() {
             {resultados.length === 0 && (
               <div className="sem-resultados">
                 <p>
-                  {somenteFavoritos && favoritos.length === 0
-                    ? 'Você ainda não tem favoritos. Toque no coração de um estabelecimento para guardar ele aqui.'
-                    : localizacaoUsuario && raioKm !== ''
+                  {somenteAbertosAgora
+                    ? `Nenhum estabelecimento aberto agora com esses filtros. Só ${totalComHorario} de ${listaEstabelecimentos.length} têm horário de funcionamento cadastrado, e nenhum deles está aberto neste momento. Desative o “Aberto agora” para ver todos.`
+                    : somenteFavoritos && favoritos.length === 0
+                      ? 'Você ainda não tem favoritos. Toque no coração de um estabelecimento para guardar ele aqui.'
+                      : localizacaoUsuario && raioKm !== ''
                       ? `Nenhum comércio com localização cadastrada a até ${raioKm} km de você com esses filtros. Tente aumentar a distância ou limpar os filtros.`
                       : 'Nenhum estabelecimento encontrado com esses filtros.'}
                 </p>

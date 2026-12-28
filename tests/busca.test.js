@@ -144,13 +144,21 @@ describe('aberto agora', () => {
     assert.equal(abertoAgora('horário comercial', segunda10h), null)
   })
 
-  it('filtro só exclui fechado confirmado', () => {
+  it('filtro ativo só deixa quem tem horário e está aberto', () => {
     const aberto = { horario: 'Mo-Sa 08:00-18:00' }
     const fechado = { horario: 'Mo-Sa 08:00-09:00' }
     const semHorario = { horario: '' }
+    const horarioIninterpretavel = { horario: 'horário comercial' }
     assert.equal(passaFiltroAbertoAgora(aberto, true, segunda10h), true)
     assert.equal(passaFiltroAbertoAgora(fechado, true, segunda10h), false)
-    assert.equal(passaFiltroAbertoAgora(semHorario, true, segunda10h), true)
+    // Sem horário cadastrado não aparece com o filtro ativo.
+    assert.equal(passaFiltroAbertoAgora(semHorario, true, segunda10h), false)
+    assert.equal(
+      passaFiltroAbertoAgora(horarioIninterpretavel, true, segunda10h),
+      false,
+    )
+    // Desativado, volta a lista normal para todos.
     assert.equal(passaFiltroAbertoAgora(fechado, false, segunda10h), true)
+    assert.equal(passaFiltroAbertoAgora(semHorario, false, segunda10h), true)
   })
 })
