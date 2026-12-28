@@ -3401,3 +3401,78 @@ select:focus-visible {
   font-size: 12px;
   font-weight: 500;
 }
+
+/* Vitrines: apenas duas setas discretas, uma de cada lado do
+   card, sem barra de controles sobre o conteúdo (28/12/2026).
+   Pontinhos do banner saem; os do hero vão para baixo do card. */
+.anuncios-destaque { position: relative; }
+.cabecalho-fixo .anuncio-controles {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+.cabecalho-fixo .anuncio-indicador { display: none; }
+.cabecalho-fixo .anuncio-seta {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: rgba(255, 255, 255, .82);
+  color: var(--verde-escuro, #103f35);
+  font-size: 18px;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(16, 63, 53, .18);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.cabecalho-fixo .anuncio-seta:first-child { left: 30px; }
+.cabecalho-fixo .anuncio-seta:last-child { right: 30px; }
+.anuncio-slide { padding-left: 48px; padding-right: 48px; }
+
+/* Hero: setas menores e translúcidas nas bordas, pontinhos
+   discretos abaixo do card, sem cobrir texto nem botão. */
+.hero-visual { margin-bottom: 28px; }
+.hero-vitrine-anuncie { padding-left: 56px; padding-right: 56px; }
+.vitrine-seta {
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, .82);
+  font-size: 19px;
+  box-shadow: 0 2px 8px rgba(16, 63, 53, .18);
+  cursor: pointer;
+}
+.vitrine-anterior { left: 10px; }
+.vitrine-proximo { right: 10px; }
+.vitrine-indicadores {
+  top: calc(100% + 10px);
+  right: 50%;
+  bottom: auto;
+  transform: translateX(50%);
+  max-width: none;
+  justify-content: center;
+}
+.vitrine-indicador { background: #cbd8d1; box-shadow: none; cursor: pointer; }
+.vitrine-indicador.ativo { background: var(--verde, #177245); }
+.anuncio-seta:focus-visible,
+.vitrine-seta:focus-visible,
+.vitrine-indicador:focus-visible {
+  outline: 2px solid var(--verde, #177245);
+  outline-offset: 2px;
+}
+
+@media (max-width: 650px) {
+  .cabecalho-fixo .anuncio-seta:first-child { left: 21px; }
+  .cabecalho-fixo .anuncio-seta:last-child { right: 21px; }
+  .cabecalho-fixo .anuncio-seta { width: 26px; height: 26px; }
+  .anuncio-slide { padding-left: 40px; padding-right: 40px; }
+  .hero-vitrine-anuncie { padding-left: 48px; padding-right: 48px; }
+  .vitrine-seta { width: 30px; height: 30px; }
+}
