@@ -32,6 +32,8 @@ import {
   BadgeCheck,
   Flag,
   CalendarDays,
+  Camera,
+  ArrowUp,
 } from 'lucide-react'
 import './App.css'
 import comerciosImportados from './data/comerciosImportados.json'
@@ -97,12 +99,20 @@ const estabelecimentosImportados = comerciosImportados.map((item) => ({
   id: item.osmId,
   nota: '',
   destaque: '',
-  imagem: '',
+  // Foto real já cadastrada na base importada (perfil do
+  // Instagram/Facebook conferido nas varreduras de 27/12/2026).
+  imagem: item.imagem
+    ? `${import.meta.env.BASE_URL}images/${item.imagem}`
+    : '',
   imagemId: null,
-  galeria: [],
+  galeria: item.imagem
+    ? [`${import.meta.env.BASE_URL}images/${item.imagem}`]
+    : [],
   galeriaIds: [],
-  facebook: '',
+  facebook: item.facebook ?? '',
   tiktok: '',
+  novo: false,
+  perfilConfirmado: false,
 }))
 
 // Mi Glow Nails: primeiro negócio cadastrado com arte própria no
@@ -137,6 +147,10 @@ const miGlowNails = {
   galeria: [imagemDestaqueMiGlow],
   galeriaIds: [],
   fonte: 'Cadastro PertoDaqui',
+  novo: false,
+  // Cadastro manual confirmado com a dona (arte própria e
+  // clientes novas relatadas por ela em 27/12/2026).
+  perfilConfirmado: true,
 }
 
 // Espetinhos e churrascarias da varredura de 27/12/2026 (Google,
@@ -157,6 +171,10 @@ const estabelecimentosVarredura = [...espetinhosChurrascarias, ...alimentacaoVar
     : [],
   galeriaIds: [],
   tiktok: '',
+  // Entraram nas varreduras de 27/12/2026: alimenta o bloco
+  // "Novos no PertoDaqui". Varredura não é confirmação do dono.
+  novo: true,
+  perfilConfirmado: false,
 }))
 
 const estabelecimentosBase = [
@@ -240,109 +258,9 @@ const anuncios = [
   },
 ]
 
-// Imagens ilustrativas por categoria/subcategoria (Unsplash), usadas
-// só quando o comércio ainda não tem foto real cadastrada. Elas são
-// exibidas sempre com o selo "Imagem ilustrativa", para ninguém
-// confundir com a foto verdadeira do lugar. Cada URL foi verificada
-// (HTTP 200) antes de entrar aqui; se alguma falhar no navegador, o
-// card volta para o placeholder com iniciais.
-const imagensIlustrativasPorCategoria = {
-  'Alimentação': '1517248135467-4c7edcad34c4',
-  'Comércio': '1441986300917-64674bd600d8',
-  'Beleza e estética': '1560066984-138dadb4c035',
-  'Saúde e bem-estar': '1666214280557-f1b5022eb634',
-  'Serviços': '1504148455328-c376907d081c',
-  'Educação': '1580582932707-520aed937b7b',
-  'Casa e construção': '1503387762-592deb58ef4e',
-  'Automotivo': '1486262715619-67b85e0b08d3',
-  'Pets e animais': '1548199973-03cce0bbc87b',
-  'Tecnologia': '1511707171634-5f897ff02aa9',
-  'Eventos e lazer': '1530103862676-de8c9debad1d',
-  'Profissionais': '1497366216548-37526070297c',
-}
-
-const imagensIlustrativasPorSubcategoria = {
-  Pizzaria: '1513104890138-7c749659a591',
-  Hamburgueria: '1568901346375-23c9450c58cd',
-  Lanchonete: '1555396273-367ea4eb4db5',
-  Cafeteria: '1501339847302-ac426a4a7cbb',
-  Padaria: '1509440159596-0249088772ff',
-  Doceria: '1551024506-0bccd828d307',
-  Sorveteria: '1563805042-7684c019e1cb',
-  'Açaíteria': '1490474418585-ba9bad8fd0ea',
-  Bar: '1514933651103-005eec06c04b',
-  Marmitaria: '1546069901-ba9599a7e63c',
-  'Loja de calçados': '1542291026-7eec264c27ff',
-  Mercado: '1542838132-92c53300491e',
-  Mercearia: '1542838132-92c53300491e',
-  'Eletrônicos': '1498049794561-7780e7231661',
-  'Móveis': '1555041469-a586c61ea9bc',
-  'Cosméticos': '1596462502278-27bfdc403348',
-  Papelaria: '1456735190827-d1262f71b8a3',
-  'Material esportivo': '1517649763962-0c623066013b',
-  'Ótica': '1511499767150-a48a237f0083',
-  'Artigos para bebê': '1519689680058-324335c77eba',
-  Barbearia: '1503951914875-452162b0f3f1',
-  Manicure: '1604654894610-df63bc536371',
-  'Estética': '1570172619644-dfd03ed5d881',
-  Odontologia: '1588776814546-1ffcf47267a5',
-  'Farmácia': '1585435557343-3b092031a831',
-  Academia: '1534438327276-14e5300c3a48',
-  'Nutrição': '1490645935967-10de6ba17061',
-  'Laboratório': '1579154204601-01588f351e67',
-  Eletricista: '1621905251189-08b45d6a269e',
-  Limpeza: '1581578731548-c64695cc6952',
-  'Produtos de limpeza': '1581578731548-c64695cc6952',
-  Costura: '1537832816519-689ad163238b',
-  'Transporte e mototáxi': '1558981403-c5f9899a28bc',
-  'Oficina de bicicletas': '1485965120184-e220f721d03e',
-  'Curso profissionalizante': '1522202176988-66273c2fd55f',
-  Universidade: '1541339907198-e08756dedf3f',
-  'Imobiliária': '1560518883-ce09059eeffa',
-  'Decoração': '1616486338812-3dadae4b4ace',
-  'Decoração de festas': '1530103862676-de8c9debad1d',
-  Pintura: '1562259949-e8e7689d7828',
-  'Energia solar': '1509391366360-2e959784a276',
-  'Lava-jato': '1520340356584-f9917d1eea6f',
-  'Autopeças': '1487754180451-c456f719a1fc',
-  'Posto de combustível': '1616401784845-180882ba9ba8',
-  'Concessionária e loja de veículos': '1502877338535-766e1452684a',
-  'Veterinária': '1629909613654-28e377c37b09',
-  'Agropecuária': '1500595046743-cd271d694d30',
-  'Marketing digital': '1460925895917-afdab827c52f',
-  'Design gráfico': '1561070791-2526d30994b5',
-  'Sistemas e aplicativos': '1555066931-4365d14bab8c',
-  'Internet e telecom': '1544197150-b99a580bb7a8',
-  Fotografia: '1516035069371-29a1b244cc32',
-  Buffet: '1555244162-803834f70033',
-  Turismo: '1566073771259-6a8506099945',
-  'Música e entretenimento': '1511671782779-c97d3d27a1d4',
-  Advocacia: '1589829545856-d10d557cf95f',
-  Contabilidade: '1554224155-6726b3ff858f',
-  'Banco e financeira': '1541354329998-f4d9a9f9297f',
-  'Lotérica': '1526304640581-d334cdbbf45e',
-}
-
-function imagemIlustrativa(item, largura = 800) {
-  const foto =
-    imagensIlustrativasPorSubcategoria[item.subcategoria] ??
-    imagensIlustrativasPorCategoria[item.categoria] ??
-    imagensIlustrativasPorCategoria['Comércio']
-  return `https://images.unsplash.com/photo-${foto}?w=${largura}`
-}
-
-// Destaques de demonstração da vitrine do hero: 5 comércios reais
-// importados, de categorias diferentes, para a vitrine rotacionar
-// enquanto nenhum comerciante cadastrou foto de verdade. São
-// exibidos com o selo "Destaque de demonstração" — não pagaram
-// destaque. Comércio cadastrado com foto real entra na frente.
-const idsDestaquesDemonstracao = [
-  'node/7165030125', // Donna Fê — Comércio
-  'node/7073894579', // Ki Pizza Delivery — Alimentação
-  'way/1576925664', // Prime Cell — Tecnologia
-  'node/7141747479', // Adélia Alice Estética e Bem Estar — Beleza
-  'way/1560573834', // Prime center academia — Saúde e bem-estar
-]
+// Sem foto real, o card usa placeholder tipográfico (iniciais +
+// categoria), nunca imagem ilustrativa de outro lugar: regra do
+// Cleber de 27/12/2026 ("nada de criar imagens ilustrativas").
 
 const rotulosOrdenacao = {
   recomendados: 'Recomendados',
@@ -397,12 +315,10 @@ function iniciaisDoNome(nome) {
     .join('')
 }
 
-// Foto real do comércio tem prioridade. Sem foto real, mostra uma
-// imagem ilustrativa da categoria/subcategoria com o selo "Imagem
-// ilustrativa". Se a imagem ilustrativa falhar ao carregar, cai para
-// o placeholder com iniciais em vez de imagem quebrada.
+// Foto real do comércio tem prioridade. Sem foto real, placeholder
+// tipográfico consistente: iniciais do nome, categoria/subcategoria
+// e "Sem foto ainda" — sem fingir ser foto do lugar.
 function FotoEstabelecimento({ item, imagensCarregadas, className }) {
-  const [ilustrativaFalhou, setIlustrativaFalhou] = useState('')
   const foto =
     (item.imagemId && imagensCarregadas[item.imagemId]) ||
     item.imagem ||
@@ -411,24 +327,7 @@ function FotoEstabelecimento({ item, imagensCarregadas, className }) {
       .map((id) => imagensCarregadas[id])
       .find(Boolean)
   if (foto) {
-    return <img className={className} src={foto} alt={item.nome} loading="lazy" decoding="async" width="800" height="600" />
-  }
-  const ilustrativa = imagemIlustrativa(item)
-  if (ilustrativaFalhou !== ilustrativa) {
-    return (
-      <div className={`${className} foto-ilustrativa`}>
-        <img
-          src={ilustrativa}
-          alt={`Imagem ilustrativa de ${item.subcategoria || item.categoria}`}
-          loading="lazy"
-          decoding="async"
-          width="800"
-          height="600"
-          onError={() => setIlustrativaFalhou(ilustrativa)}
-        />
-        <span className="selo-imagem-ilustrativa">Imagem ilustrativa</span>
-      </div>
-    )
+    return <img className={className} src={foto} alt={item.nome} loading="lazy" decoding="async" width="300" height="300" />
   }
   const IconeCategoria =
     categorias.find((categoria) => categoria.nome === item.categoria)?.icone ??
@@ -439,13 +338,16 @@ function FotoEstabelecimento({ item, imagensCarregadas, className }) {
       role="img"
       aria-label={`${item.nome} ainda sem foto`}
     >
-      <span className="foto-placeholder-iniciais">
+      <span className="foto-placeholder-iniciais" aria-hidden="true">
         {iniciaisDoNome(item.nome)}
       </span>
-      <span className="foto-placeholder-icone">
-        <IconeCategoria size={30} />
+      <span className="foto-placeholder-categoria">
+        <IconeCategoria size={13} aria-hidden="true" />
+        {item.subcategoria || item.categoria}
       </span>
-      <span className="foto-placeholder-texto">Foto em breve</span>
+      <span className="foto-placeholder-texto">
+        <Camera size={11} aria-hidden="true" /> Sem foto ainda
+      </span>
     </div>
   )
 }
@@ -521,6 +423,162 @@ function eventosDaAgenda(hoje = new Date()) {
 }
 
 const MESES_AGENDA = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ']
+
+// Card em lista (melhoria de 27/12/2026): foto quadrada menor à
+// esquerda — foto de perfil 150x150 não pixela —, nome e categoria
+// em destaque, endereço completo, selos honestos (confirmado só
+// para quem confirmou; aberto agora só com horário cadastrado) e
+// ações diretas: WhatsApp, Instagram, como chegar e perfil.
+function CardEstabelecimento({
+  item,
+  imagensCarregadas,
+  favorito,
+  aoAlternarFavorito,
+  aoAbrir,
+  localizacaoUsuario,
+  agora,
+}) {
+  const statusAberto = abertoAgora(item.horario, agora)
+  const distancia = localizacaoUsuario
+    ? distanciaKm(localizacaoUsuario, item)
+    : null
+  const linkWhatsApp = item.telefone
+    ? `https://wa.me/${item.telefone.replace(/\D/g, '')}?text=${encodeURIComponent(`Olá! Encontrei ${item.nome} no PertoDaqui e gostaria de mais informações.`)}`
+    : null
+  return (
+    <article className="card-estabelecimento">
+      <div className="card-foto">
+        <FotoEstabelecimento
+          item={item}
+          imagensCarregadas={imagensCarregadas}
+          className="card-foto-imagem"
+        />
+        {item.novo && <span className="selo-card selo-novo">Novo</span>}
+      </div>
+      <div className="card-info">
+        <div className="card-categoria">
+          {item.categoria}
+          {item.subcategoria && ` • ${item.subcategoria}`}
+        </div>
+        <div className="card-titulo-linha">
+          <h4>
+            <button
+              type="button"
+              className="card-titulo-botao"
+              onClick={() => aoAbrir(item)}
+            >
+              {item.nome}
+            </button>
+          </h4>
+          <button
+            type="button"
+            className={`favorito ${favorito ? 'favorito-ativo' : ''}`}
+            onClick={() => aoAlternarFavorito(item.id)}
+            aria-label={favorito ? `Remover ${item.nome} dos favoritos` : `Adicionar ${item.nome} aos favoritos`}
+            aria-pressed={favorito}
+          >
+            <Heart size={18} fill={favorito ? 'currentColor' : 'none'} />
+          </button>
+        </div>
+        <div className="card-selos">
+          {item.perfilConfirmado && (
+            <span className="selo-confirmado">
+              <BadgeCheck size={13} aria-hidden="true" /> Perfil confirmado pelo dono
+            </span>
+          )}
+          {statusAberto === true && (
+            <span className="card-aberto-agora">
+              <Clock size={13} aria-hidden="true" /> Aberto agora
+            </span>
+          )}
+          {localizacaoUsuario && distancia !== null && (
+            <span className="card-distancia">
+              <Navigation size={13} aria-hidden="true" /> {formatarDistancia(distancia)}
+            </span>
+          )}
+        </div>
+        <a
+          className="card-endereco-link"
+          href={linkComoChegar(item, localizacaoUsuario)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Como chegar em ${item.nome} pelo Google Maps`}
+          onClick={() =>
+            registrarEvento('clique_como_chegar', {
+              negocio_id: String(item.id),
+              negocio_nome: item.nome,
+              origem: 'card_endereco',
+            })
+          }
+        >
+          <MapPin size={14} aria-hidden="true" />
+          <span>{enderecoCompleto(item)}</span>
+        </a>
+        <div className="card-acoes">
+          {linkWhatsApp ? (
+            <a
+              className="card-acao card-acao-whatsapp"
+              href={linkWhatsApp}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Conversar com ${item.nome} pelo WhatsApp`}
+              onClick={() =>
+                registrarEvento('clique_whatsapp', {
+                  negocio_id: String(item.id),
+                  negocio_nome: item.nome,
+                  categoria: item.categoria,
+                  origem: 'card',
+                })
+              }
+            >
+              <MessageCircle size={16} aria-hidden="true" /> WhatsApp
+            </a>
+          ) : (
+            <span className="card-acao card-acao-inativa" aria-label="WhatsApp não cadastrado">
+              <MessageCircle size={16} aria-hidden="true" /> Sem WhatsApp
+            </span>
+          )}
+          {item.instagram && (
+            <a
+              className="card-acao"
+              href={item.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Instagram de ${item.nome}`}
+            >
+              Instagram
+            </a>
+          )}
+          <a
+            className="card-acao"
+            href={linkComoChegar(item, localizacaoUsuario)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Como chegar em ${item.nome}`}
+            onClick={() =>
+              registrarEvento('clique_como_chegar', {
+                negocio_id: String(item.id),
+                negocio_nome: item.nome,
+                origem: 'card',
+              })
+            }
+          >
+            <Navigation size={15} aria-hidden="true" /> Rota
+          </a>
+          <button
+            type="button"
+            className="card-acao"
+            onClick={() => aoAbrir(item)}
+            aria-label={`Ver perfil de ${item.nome}`}
+          >
+            Ver perfil <ArrowUpRight size={15} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </article>
+  )
+}
+
 
 function SecaoAgendaCultural() {
   const eventos = eventosDaAgenda()
@@ -1097,61 +1155,23 @@ function App() {
   }
 
   const estabelecimentosVitrine = useMemo(() => {
-    // Mi Glow Nails abre a vitrine com a arte real dela (1600×1200).
-    const destaqueMiGlow = listaEstabelecimentos
+    // Vitrine só com foto real: Mi Glow Nails (arte própria) e
+    // estabelecimentos novos das varreduras com foto de perfil
+    // real e WhatsApp cadastrado. Nada de imagem ilustrativa.
+    const fotoReal = (item) =>
+      (item.imagemId && imagensCarregadas[item.imagemId]) ||
+      item.imagem ||
+      (item.galeria ?? []).find(Boolean)
+    const miGlow = listaEstabelecimentos
       .filter((item) => String(item.id) === miGlowNails.id)
-      .map((item) => ({
-        ...item,
-        imagemSrc:
-          (item.imagemId && imagensCarregadas[item.imagemId]) ||
-          item.imagem ||
-          imagemDestaqueMiGlow,
-        demonstracao: false,
-      }))
-
-    // Depois, comércios com foto real cadastrada (até 2, para a
-    // vitrine não passar de 8 com os destaques de demonstração).
-    const comFotoReal = listaEstabelecimentos
-      .filter((item) => String(item.id) !== miGlowNails.id)
-      .map((item) => {
-        const fotoPrincipal = item.imagemId
-          ? imagensCarregadas[item.imagemId]
-          : null
-
-        const fotoGaleria = (item.galeriaIds ?? [])
-          .map((id) => imagensCarregadas[id])
-          .find(Boolean)
-
-        const imagemSrc =
-          fotoPrincipal ||
-          fotoGaleria ||
-          item.imagem ||
-          (item.galeria ?? []).find(Boolean)
-
-        const prioridade = fotoPrincipal ? 3 : fotoGaleria ? 2 : 1
-
-        return { ...item, imagemSrc, prioridade, demonstracao: false }
-      })
-      .filter((item) => item.imagemSrc)
-      .sort((a, b) => b.prioridade - a.prioridade)
-      .slice(0, 2)
-
-    // Depois os 5 destaques de demonstração (comércios reais
-    // importados, imagem ilustrativa da categoria), para a vitrine
-    // rotacionar mesmo sem nenhuma foto cadastrada ainda.
-    const idsComFotoReal = new Set(comFotoReal.map((item) => String(item.id)))
-    const demonstracao = idsDestaquesDemonstracao
-      .map((id) =>
-        listaEstabelecimentos.find((item) => String(item.id) === id),
-      )
-      .filter((item) => item && !idsComFotoReal.has(String(item.id)))
-      .map((item) => ({
-        ...item,
-        imagemSrc: imagemIlustrativa(item, 1600),
-        demonstracao: true,
-      }))
-
-    return [...destaqueMiGlow, ...comFotoReal, ...demonstracao]
+      .map((item) => ({ ...item, imagemSrc: fotoReal(item) || imagemDestaqueMiGlow }))
+    const novosComFoto = listaEstabelecimentos
+      .filter((item) => item.novo && item.telefone && fotoReal(item))
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+      .filter((_, indice) => indice % 37 === 0)
+      .slice(0, 5)
+      .map((item) => ({ ...item, imagemSrc: fotoReal(item) }))
+    return [...miGlow, ...novosComFoto]
   }, [listaEstabelecimentos, imagensCarregadas])
 
   const estabelecimentoVitrine =
@@ -1176,6 +1196,53 @@ function App() {
     )
   }
 
+
+  // Blocos de destaque da home (sem inventar popularidade):
+  // categorias com contagem real, novos das varreduras de
+  // 27/12/2026 e, com localização ativa, os mais perto de você.
+  const contagemCategorias = useMemo(() => {
+    const contagem = new Map()
+    for (const item of listaEstabelecimentos) {
+      contagem.set(item.categoria, (contagem.get(item.categoria) ?? 0) + 1)
+    }
+    return contagem
+  }, [listaEstabelecimentos])
+  const novosDestaque = useMemo(
+    () =>
+      listaEstabelecimentos
+        .filter((item) => item.novo)
+        .sort(
+          (a, b) =>
+            (b.imagem ? 1 : 0) - (a.imagem ? 1 : 0) ||
+            (b.telefone ? 1 : 0) - (a.telefone ? 1 : 0) ||
+            a.nome.localeCompare(b.nome, 'pt-BR'),
+        )
+        .slice(0, 12),
+    [listaEstabelecimentos],
+  )
+  const pertoDestaque = useMemo(() => {
+    if (!localizacaoUsuario) return []
+    return listaEstabelecimentos
+      .map((item) => ({ item, distancia: distanciaKm(localizacaoUsuario, item) }))
+      .filter(({ distancia }) => distancia !== null)
+      .sort((a, b) => a.distancia - b.distancia)
+      .slice(0, 8)
+      .map(({ item }) => item)
+  }, [listaEstabelecimentos, localizacaoUsuario])
+  const semFiltroAtivo =
+    !busca.trim() &&
+    categoriaSelecionada === 'Todos' &&
+    !subcategoriaSelecionada &&
+    !bairroSelecionado &&
+    !somenteFavoritos &&
+    !somenteAbertosAgora
+
+  function escolherCategoria(nome) {
+    setCategoriaSelecionada(nome)
+    setSubcategoriaSelecionada('')
+    document.getElementById('explorar')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
   return (
     <div className="site">
       {/* Área fixa no topo: barra do cabeçalho + banner de anúncios,
@@ -1192,7 +1259,7 @@ function App() {
           className={`navegacao ${menuAberto ? 'navegacao-aberta' : ''}`}
         >
           <a className="nav-ativo" href="#inicio" onClick={voltarAoTopo}>Início</a>
-          <a href="#explorar" onClick={() => setMenuAberto(false)}>Explorar</a>
+          <a href="#explorar" onClick={() => setMenuAberto(false)}>Comércios</a>
           <a href="#agenda" onClick={() => setMenuAberto(false)}>Agenda</a>
           <a href="#sobre" onClick={() => setMenuAberto(false)}>Sobre nós</a>
           <button type="button" className="nav-divulgar" onClick={abrirSolicitacao}>
@@ -1329,7 +1396,7 @@ function App() {
               aria-label={estabelecimentoVitrine ? `Ver perfil de ${estabelecimentoVitrine.nome}` : "Conheça os estabelecimentos da sua cidade"}
             >
               <img
-                src={estabelecimentoVitrine?.imagemSrc || "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600"}
+                src={estabelecimentoVitrine?.imagemSrc || imagemDestaqueMiGlow}
                 alt={estabelecimentoVitrine ? estabelecimentoVitrine.nome : "Ambiente de estabelecimento local"}
                 width="1600"
                 height="1200"
@@ -1352,20 +1419,12 @@ function App() {
 
             <div className="hero-selo">
               <Sparkles size={15} />{' '}
-              {estabelecimentoVitrine?.demonstracao
-                ? 'Destaque de demonstração'
-                : estabelecimentoVitrine?.destaque
-                  ? estabelecimentoVitrine.destaque
-                  : estabelecimentoVitrine
-                    ? 'Negócio local'
-                    : 'Feito para conectar'}
+              {estabelecimentoVitrine?.perfilConfirmado
+                ? 'Perfil confirmado pelo dono'
+                : estabelecimentoVitrine?.novo
+                  ? 'Novo no PertoDaqui'
+                  : 'Negócio local de Russas'}
             </div>
-
-            {estabelecimentoVitrine?.demonstracao && (
-              <span className="selo-imagem-ilustrativa selo-ilustrativa-vitrine">
-                Imagem ilustrativa
-              </span>
-            )}
 
             {estabelecimentosVitrine.length > 1 && (
               <>
@@ -1401,7 +1460,111 @@ function App() {
           </div>
         </section>
 
+
+        {semFiltroAtivo && (
+          <section className="destaques-home" aria-label="Destaques do PertoDaqui">
+            <div className="bloco-destaque">
+              <div className="bloco-cabecalho">
+                <div>
+                  <span className="sobretitulo">CATEGORIAS</span>
+                  <h2>Explore por categoria</h2>
+                </div>
+                <span className="bloco-total">
+                  {listaEstabelecimentos.length.toLocaleString('pt-BR')} estabelecimentos em Russas
+                </span>
+              </div>
+              <div className="categorias-destaque">
+                {categorias
+                  .filter(({ nome }) => nome !== 'Todos')
+                  .map(({ nome, icone: Icon }) => (
+                    <button
+                      key={nome}
+                      type="button"
+                      className="categoria-destaque"
+                      onClick={() => escolherCategoria(nome)}
+                    >
+                      <Icon size={20} aria-hidden="true" />
+                      <span>{nome}</span>
+                      <strong>{contagemCategorias.get(nome) ?? 0}</strong>
+                    </button>
+                  ))}
+              </div>
+            </div>
+
+            {localizacaoUsuario && pertoDestaque.length > 0 && (
+              <div className="bloco-destaque">
+                <div className="bloco-cabecalho">
+                  <div>
+                    <span className="sobretitulo">PERTO DE VOCÊ</span>
+                    <h2>Os mais perto agora</h2>
+                  </div>
+                </div>
+                <div className="trilho-cards">
+                  {pertoDestaque.map((item) => (
+                    <CardEstabelecimento
+                      key={item.id}
+                      item={item}
+                      imagensCarregadas={imagensCarregadas}
+                      favorito={favoritos.includes(item.id)}
+                      aoAlternarFavorito={alternarFavorito}
+                      aoAbrir={(selecionado) => abrirPerfil(selecionado, 'perto_de_voce')}
+                      localizacaoUsuario={localizacaoUsuario}
+                      agora={agora}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="bloco-destaque">
+              <div className="bloco-cabecalho">
+                <div>
+                  <span className="sobretitulo">NOVOS NO PERTODAQUI</span>
+                  <h2>Entraram nas varreduras de dezembro</h2>
+                </div>
+                <button type="button" className="ver-todos" onClick={() => escolherCategoria('Todos')}>
+                  Ver todos <ArrowRight size={17} />
+                </button>
+              </div>
+              <div className="trilho-cards">
+                {novosDestaque.map((item) => (
+                  <CardEstabelecimento
+                    key={item.id}
+                    item={item}
+                    imagensCarregadas={imagensCarregadas}
+                    favorito={favoritos.includes(item.id)}
+                    aoAlternarFavorito={alternarFavorito}
+                    aoAbrir={(selecionado) => abrirPerfil(selecionado, 'novos')}
+                    localizacaoUsuario={localizacaoUsuario}
+                    agora={agora}
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         <section className="explorar" id="explorar">
+          <div className="busca-fixa" role="search">
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Buscar comércio, serviço ou bairro…"
+              aria-label="Buscar comércio, serviço ou bairro"
+              value={busca}
+              onChange={(event) => setBusca(event.target.value)}
+            />
+            {busca && (
+              <button
+                type="button"
+                className="busca-limpar"
+                aria-label="Limpar busca"
+                onClick={() => setBusca('')}
+              >
+                <X size={16} />
+              </button>
+            )}
+          </div>
           <div className="secao-cabecalho">
             <div>
               <span className="sobretitulo">EXPLORE RUSSAS</span>
@@ -1577,86 +1740,16 @@ function App() {
 
           <div className="grade-estabelecimentos">
             {resultadosVisiveis.map((item) => (
-              <article className="card-estabelecimento" key={item.id}>
-                <div className="card-foto">
-                  <FotoEstabelecimento
-                    item={item}
-                    imagensCarregadas={imagensCarregadas}
-                    className="card-foto-imagem"
-                  />
-                  {item.destaque && (
-                    <span className="selo-card">{item.destaque}</span>
-                  )}
-                  <button
-                    className={`favorito ${favoritos.includes(item.id) ? 'favorito-ativo' : ''}`}
-                    onClick={() => alternarFavorito(item.id)}
-                    aria-label={favoritos.includes(item.id) ? `Remover ${item.nome} dos favoritos` : `Adicionar ${item.nome} aos favoritos`}
-                    aria-pressed={favoritos.includes(item.id)}
-                  >
-                    <Heart size={19} fill={favoritos.includes(item.id) ? 'currentColor' : 'none'} />
-                  </button>
-                </div>
-
-                <div className="card-info">
-                  <div className="card-categoria">
-                    {item.categoria}
-                    {item.subcategoria && ` • ${item.subcategoria}`}
-                  </div>
-                  <div className="card-titulo-linha">
-                    <h4>{item.nome}</h4>
-                    {item.nota && (
-                      <span className="nota">
-                        {parseFloat(item.nota) > 0 && (
-                          <Star size={14} fill="currentColor" />
-                        )}{' '}
-                        {item.nota}
-                      </span>
-                    )}
-                  </div>
-                  <p>{descricaoExibida(item)}</p>
-                  {somenteAbertosAgora &&
-                    (item.statusAberto === true ? (
-                      <span className="card-aberto-agora">
-                        <Clock size={14} /> Aberto agora
-                      </span>
-                    ) : (
-                      <span className="card-sem-localizacao">
-                        Horário não informado
-                      </span>
-                    ))}
-                  {localizacaoUsuario &&
-                    (item.distancia !== null ? (
-                      <span className="card-distancia">
-                        <Navigation size={14} /> {formatarDistancia(item.distancia)}
-                      </span>
-                    ) : (
-                      <span className="card-sem-localizacao">
-                        Sem localização cadastrada
-                      </span>
-                    ))}
-                  <div className="card-rodape">
-                    <a
-                      className="card-endereco-link"
-                      href={linkComoChegar(item, localizacaoUsuario)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Como chegar em ${item.nome} pelo Google Maps`}
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        registrarEvento('clique_como_chegar', {
-                          negocio_id: String(item.id),
-                          negocio_nome: item.nome,
-                          origem: 'card',
-                        })
-                      }}
-                    >
-                      <MapPin size={15} />
-                      {enderecoCompleto(item)}
-                    </a>
-                    <button aria-label={`Ver ${item.nome}`} onClick={() => abrirPerfil(item, 'card')}><ArrowUpRight size={19} /></button>
-                  </div>
-                </div>
-              </article>
+              <CardEstabelecimento
+                key={item.id}
+                item={item}
+                imagensCarregadas={imagensCarregadas}
+                favorito={favoritos.includes(item.id)}
+                aoAlternarFavorito={alternarFavorito}
+                aoAbrir={(selecionado) => abrirPerfil(selecionado, 'card')}
+                localizacaoUsuario={localizacaoUsuario}
+                agora={agora}
+              />
             ))}
             {resultados.length === 0 && (
               <div className="sem-resultados">
@@ -1854,6 +1947,19 @@ function App() {
               </span>
 
               <h2>{estabelecimentoSelecionado.nome}</h2>
+
+              <div className="card-selos">
+                {estabelecimentoSelecionado.perfilConfirmado && (
+                  <span className="selo-confirmado">
+                    <BadgeCheck size={13} aria-hidden="true" /> Perfil confirmado pelo dono
+                  </span>
+                )}
+                {abertoAgora(estabelecimentoSelecionado.horario, agora) === true && (
+                  <span className="card-aberto-agora">
+                    <Clock size={13} aria-hidden="true" /> Aberto agora
+                  </span>
+                )}
+              </div>
 
               {estabelecimentoSelecionado.nota && (
                 <span className="nota">
@@ -2196,10 +2302,11 @@ function App() {
                     antes de ir.
                   </p>
                   <p>
-                    Imagens marcadas como “Imagem ilustrativa” são só para
-                    ilustrar o ramo e não são a foto real do lugar.
-                    Destaques marcados como “Destaque de demonstração”
-                    são exemplos de como a vitrine funciona.
+                    Perfil sem foto real aparece com as iniciais do nome
+                    e o aviso “Sem foto ainda”: o PertoDaqui não usa
+                    imagem ilustrativa de outro lugar como se fosse o
+                    negócio. Perfil marcado como “confirmado pelo dono”
+                    foi confirmado com o próprio comerciante.
                   </p>
                   <p>
                     Se você é dono de um negócio, pode reivindicar e
@@ -2221,6 +2328,16 @@ function App() {
           </section>
         </div>
       )}
+
+      <button
+        type="button"
+        className="voltar-topo"
+        aria-label="Voltar ao topo e à busca"
+        onClick={voltarAoTopo}
+      >
+        <ArrowUp size={19} aria-hidden="true" />
+        <span>Topo</span>
+      </button>
 
       <footer className="rodape">
         <a className="marca" href="#inicio" onClick={voltarAoTopo} aria-label="PertoDaqui — voltar ao início">
