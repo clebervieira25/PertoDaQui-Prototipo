@@ -27,11 +27,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/aconstrutorarussas/",
     "latitude": -4.9347477,
     "longitude": -37.9723596,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1575979236"
+    "osmId": "way/1575979236",
+    "imagem": "a-construtora.svg"
   },
   {
     "nome": "academia Bless fit",
@@ -44,11 +45,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/blessfitrussas/",
     "latitude": -4.9358184,
     "longitude": -37.9757842,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1462433057"
+    "osmId": "way/1462433057",
+    "imagem": "academia-bless-fit.svg"
   },
   {
     "nome": "Academia Fitness Femi",
@@ -61,11 +63,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/academiafitnessfemi/",
     "latitude": -4.9450626,
     "longitude": -37.9831886,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7103277036"
+    "osmId": "node/7103277036",
+    "imagem": "academia-fitness-femi.svg"
   },
   {
     "nome": "Academia Transforme",
@@ -78,11 +81,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/academia_transforme/",
     "latitude": -4.9234376,
     "longitude": -37.9796867,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7057258475"
+    "osmId": "node/7057258475",
+    "imagem": "academia-transforme.svg"
   },
   {
     "nome": "Açaí da Lory",
@@ -95,11 +99,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/acai_da_lory/",
     "latitude": -4.9325913,
     "longitude": -37.967935,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1561460332"
+    "osmId": "way/1561460332",
+    "imagem": "acai-da-lory.svg"
   },
   {
     "nome": "acedemia star",
@@ -146,11 +151,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/adeliaaliceestetica_/",
     "latitude": -4.9321382,
     "longitude": -37.9676216,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1561460344"
+    "osmId": "way/1561460344",
+    "imagem": "adelia-alice-estetica-bem-estar.svg"
   },
   {
     "nome": "Adélia Alice Estética e Bem Estar",
@@ -163,11 +169,12 @@
     "horario": "",
     "telefone": "5588996230662",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/adeliaaliceestetica_/",
     "latitude": -4.9396877,
     "longitude": -37.9803123,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7141747479"
+    "osmId": "node/7141747479",
+    "imagem": "adelia-alice-estetica-e-bem-estar.svg"
   },
   {
     "nome": "Agledjane Costa Designer De Sobrancelhas",
@@ -197,11 +204,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/agromaisrussas/",
     "latitude": -4.9368948,
     "longitude": -37.9743495,
     "fonte": "OpenStreetMap",
-    "osmId": "node/14361091604"
+    "osmId": "node/14361091604",
+    "imagem": "agromais.svg"
   },
   {
     "nome": "ALKA solução em limpeza",
@@ -214,11 +222,12 @@
     "horario": "",
     "telefone": "558834111510",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/alka.limpeza/",
     "latitude": -4.9211874,
     "longitude": -37.9846878,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7156835216"
+    "osmId": "node/7156835216",
+    "imagem": "alka-solucao-em-limpeza.svg"
   },
   {
     "nome": "AMARAL MAQUINAS",
@@ -231,11 +240,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/amaral_maquinas/",
     "latitude": -4.9341091,
     "longitude": -37.9709007,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1575979273"
+    "osmId": "way/1575979273",
+    "imagem": "amaral-maquinas.svg"
   },
   {
     "nome": "Ana Arts - Designer de Unhas",
@@ -265,11 +275,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/annisloja/",
     "latitude": -4.934332,
     "longitude": -37.9665698,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1562282128"
+    "osmId": "way/1562282128",
+    "imagem": "annis-moda-feminina.svg"
   },
   {
     "nome": "Araújo Serviços Automotivos",
@@ -282,11 +293,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/araujoautocenter.ce/",
     "latitude": -4.9484404,
     "longitude": -37.9873907,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7091900307"
+    "osmId": "node/7091900307",
+    "imagem": "araujo-servicos-automotivos.svg"
   },
   {
     "nome": "Arena Criativa",
@@ -303,7 +315,8 @@
     "latitude": -4.9383125,
     "longitude": -37.970314,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6958860144"
+    "osmId": "node/6958860144",
+    "facebook": "http://www.facebook.com/arenacriativa"
   },
   {
     "nome": "Art & Cia",
@@ -350,11 +363,12 @@
     "horario": "",
     "telefone": "558834110335",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/asstec_contabilidade/",
     "latitude": -4.9400625,
     "longitude": -37.9745636,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7164967741"
+    "osmId": "node/7164967741",
+    "imagem": "asstec-contabilidade.svg"
   },
   {
     "nome": "Astró Locações",
@@ -367,11 +381,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/astrolocacao/",
     "latitude": -4.9319865,
     "longitude": -37.9684189,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1561460306"
+    "osmId": "way/1561460306",
+    "imagem": "astro-locacoes.svg"
   },
   {
     "nome": "Ateliê Mariana Lima Makeup",
@@ -384,11 +399,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/marislimamakeup/",
     "latitude": -4.9424286,
     "longitude": -37.9836124,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7115484205"
+    "osmId": "node/7115484205",
+    "imagem": "atelie-mariana-lima-makeup.svg"
   },
   {
     "nome": "Ateliê Q Graça",
@@ -452,11 +468,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/autocenterdantasrussas/",
     "latitude": -4.9376832,
     "longitude": -37.9700143,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1560573877"
+    "osmId": "way/1560573877",
+    "imagem": "auto-center-dantas.svg"
   },
   {
     "nome": "Auto Peças Santa Isabel",
@@ -469,11 +486,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/_santa_isabel/",
     "latitude": -4.9371866,
     "longitude": -37.9748455,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1576925704"
+    "osmId": "way/1576925704",
+    "imagem": "auto-pecas-santa-isabel.svg"
   },
   {
     "nome": "Autopeças Cearense",
@@ -486,11 +504,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/autopecascearense__/",
     "latitude": -4.9278464,
     "longitude": -37.9695265,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1561404193"
+    "osmId": "way/1561404193",
+    "imagem": "autopecas-cearense.svg"
   },
   {
     "nome": "Banco do Brasil",
@@ -571,11 +590,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/baratimreserva/",
     "latitude": -4.9344747,
     "longitude": -37.9665471,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1562282126"
+    "osmId": "way/1562282126",
+    "imagem": "baratim-moda-masculina.svg"
   },
   {
     "nome": "barbearia Ferreira",
@@ -691,11 +711,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/fabricadebrinquedosbilly/",
     "latitude": -4.9302012,
     "longitude": -37.9523961,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1462617149"
+    "osmId": "way/1462617149",
+    "imagem": "billy-brinquedos.svg"
   },
   {
     "nome": "Black Outlet",
@@ -725,11 +746,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/blackzonebjj/",
     "latitude": -4.9315732,
     "longitude": -37.9675701,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1561460286"
+    "osmId": "way/1561460286",
+    "imagem": "black-zone-brazilian-jiu-jitsu.svg"
   },
   {
     "nome": "Blitz Pneus",
@@ -742,11 +764,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/blitz_pneus/",
     "latitude": -4.9486089,
     "longitude": -37.9879624,
     "fonte": "OpenStreetMap",
-    "osmId": "node/14206945303"
+    "osmId": "node/14206945303",
+    "imagem": "blitz-pneus.svg"
   },
   {
     "nome": "Bom Bordo",
@@ -759,11 +782,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/bombordoburguer/",
     "latitude": -4.9473124,
     "longitude": -37.9864388,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7093996577"
+    "osmId": "node/7093996577",
+    "imagem": "bom-bordo.svg"
   },
   {
     "nome": "BORRACHARIA 24H",
@@ -827,11 +851,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/lojabrasilconstrucao/",
     "latitude": -4.930366,
     "longitude": -37.9682533,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1561404355"
+    "osmId": "way/1561404355",
+    "imagem": "brasil-construcao.svg"
   },
   {
     "nome": "Brisanet",
@@ -844,11 +869,12 @@
     "horario": "",
     "telefone": "",
     "site": "https://brisanet.com.br",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/brisanet.russas/",
     "latitude": -4.9377821,
     "longitude": -37.9734731,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1576925663"
+    "osmId": "way/1576925663",
+    "imagem": "brisanet.svg"
   },
   {
     "nome": "Bruh Boutique",
@@ -912,11 +938,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/cacaushowrussas_franquia/",
     "latitude": -4.9405428,
     "longitude": -37.9746204,
     "fonte": "OpenStreetMap",
-    "osmId": "way/641923384"
+    "osmId": "way/641923384",
+    "imagem": "cacau-show.svg"
   },
   {
     "nome": "CAIC",
@@ -929,11 +956,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/caic.escola2023/",
     "latitude": -4.9199298,
     "longitude": -37.9856961,
     "fonte": "OpenStreetMap",
-    "osmId": "way/256646411"
+    "osmId": "way/256646411",
+    "imagem": "caic.svg"
   },
   {
     "nome": "Caiçara Lanches",
@@ -1031,11 +1059,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/cantinhopaulistaburger/",
     "latitude": -4.9406877,
     "longitude": -37.9794388,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6949806720"
+    "osmId": "node/6949806720",
+    "imagem": "cantinho-paulista-hamburgeria.svg"
   },
   {
     "nome": "CAPS - Centro de Atenção Psicossocial",
@@ -1082,11 +1111,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/_casadasbecas/",
     "latitude": -4.9479375,
     "longitude": -37.9761887,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7015704121"
+    "osmId": "node/7015704121",
+    "imagem": "casa-das-becas.svg"
   },
   {
     "nome": "CASA DAS BETONEIRAS",
@@ -1099,11 +1129,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/casadasbetoneiras/",
     "latitude": -4.9318984,
     "longitude": -37.9683847,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1561460307"
+    "osmId": "way/1561460307",
+    "imagem": "casa-das-betoneiras.svg"
   },
   {
     "nome": "Casa do Celular - Russas",
@@ -1116,11 +1147,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/casadocelularrussas/",
     "latitude": -4.9384116,
     "longitude": -37.9739732,
     "fonte": "OpenStreetMap",
-    "osmId": "node/14361091651"
+    "osmId": "node/14361091651",
+    "imagem": "casa-do-celular-russas.svg"
   },
   {
     "nome": "Casa dos Parafusos",
@@ -1286,11 +1318,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/rncentrodasracoes/",
     "latitude": -4.93733,
     "longitude": -37.9714462,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1560573848"
+    "osmId": "way/1560573848",
+    "imagem": "centro-das-racoes.svg"
   },
   {
     "nome": "Centro de Comércio Mercado Velho",
@@ -1337,11 +1370,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/clinicacfir/",
     "latitude": -4.9385511,
     "longitude": -37.9653459,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1578884336"
+    "osmId": "way/1578884336",
+    "imagem": "cfir-clinica-de-fisioterapia-integrada-de-russas.svg"
   },
   {
     "nome": "China e Brasil Bom Gosto",
@@ -1388,11 +1422,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/churrascariaaraibu/",
     "latitude": -4.9430623,
     "longitude": -37.9745636,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6997460116"
+    "osmId": "node/6997460116",
+    "imagem": "churrascaria-araibu.svg"
   },
   {
     "nome": "Churrascaria Comida Caseira",
@@ -1439,11 +1474,12 @@
     "horario": "Mo-Su 05:00-01:00",
     "telefone": "558821450060",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/churrascariaodiogenes/",
     "latitude": -4.9485626,
     "longitude": -37.9928131,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7083279265"
+    "osmId": "node/7083279265",
+    "imagem": "churrascaria-o-diogenes.svg"
   },
   {
     "nome": "Churrascaria O Romério",
@@ -1456,11 +1492,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/churrascaria_o_romerio/",
     "latitude": -4.9389377,
     "longitude": -37.9754372,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6923494180"
+    "osmId": "node/6923494180",
+    "imagem": "churrascaria-o-romerio.svg"
   },
   {
     "nome": "Churrascaria união park show",
@@ -1473,11 +1510,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/uniaoparkshow/",
     "latitude": -4.9301224,
     "longitude": -37.9333179,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1562635569"
+    "osmId": "way/1562635569",
+    "imagem": "churrascaria-uniao-park-show.svg"
   },
   {
     "nome": "Cida",
@@ -1524,11 +1562,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/camptranrussas/",
     "latitude": -4.9281204,
     "longitude": -37.9675639,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1561404280"
+    "osmId": "way/1561404280",
+    "imagem": "clinica-camptran.svg"
   },
   {
     "nome": "Clínica popular do Vale",
@@ -1541,11 +1580,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/clinica_popular_do_vale/",
     "latitude": -4.9325658,
     "longitude": -37.9827348,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1462483497"
+    "osmId": "way/1462483497",
+    "imagem": "clinica-popular-do-vale.svg"
   },
   {
     "nome": "Clinica Popular Vale do Jaguaribe",
@@ -1558,11 +1598,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/clinica_popular_do_vale/",
     "latitude": -4.933332,
     "longitude": -37.9686502,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6851819597"
+    "osmId": "node/6851819597",
+    "imagem": "clinica-popular-vale-do-jaguaribe.svg"
   },
   {
     "nome": "Clínica São Bernardo",
@@ -1575,11 +1616,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/clinicasaobernardorussas/",
     "latitude": -4.937526,
     "longitude": -37.9689894,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6956181042"
+    "osmId": "node/6956181042",
+    "imagem": "clinica-sao-bernardo.svg"
   },
   {
     "nome": "Clube de Caça e Tiro Hunter",
@@ -1592,11 +1634,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/hunterclubecacaetiro/",
     "latitude": -4.9640602,
     "longitude": -38.0064082,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7323231682"
+    "osmId": "node/7323231682",
+    "imagem": "clube-de-caca-e-tiro-hunter.svg"
   },
   {
     "nome": "Comercial OLÉ",
@@ -1626,11 +1669,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/grupoconfiauto/",
     "latitude": -4.9419374,
     "longitude": -37.977314,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6939991572"
+    "osmId": "node/6939991572",
+    "imagem": "confiauto.svg"
   },
   {
     "nome": "CT BUSHIDO",
@@ -1643,11 +1687,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/bushidoct/",
     "latitude": -4.9367645,
     "longitude": -37.9770049,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1576474172"
+    "osmId": "way/1576474172",
+    "imagem": "ct-bushido.svg"
   },
   {
     "nome": "Dakota Nordeste S/A",
@@ -1694,11 +1739,12 @@
     "horario": "",
     "telefone": "558834112744",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/debbysbuffetrussas/",
     "latitude": -4.9403124,
     "longitude": -37.9738121,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7159548614"
+    "osmId": "node/7159548614",
+    "imagem": "debbys.svg"
   },
   {
     "nome": "Decorart Fest",
@@ -1762,11 +1808,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/diskpaorussas/",
     "latitude": -4.937485,
     "longitude": -37.9717443,
     "fonte": "OpenStreetMap",
-    "osmId": "way/642048738"
+    "osmId": "way/642048738",
+    "imagem": "disk-pao.svg"
   },
   {
     "nome": "Donna Fê",
@@ -1783,7 +1830,8 @@
     "latitude": -4.9401875,
     "longitude": -37.9746857,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7165030125"
+    "osmId": "node/7165030125",
+    "facebook": "https://www.facebook.com/184640772012388/"
   },
   {
     "nome": "DRG Advocacia - Escritório Criminal",
@@ -1813,11 +1861,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/ecatege.contabilidade/",
     "latitude": -4.9346875,
     "longitude": -37.9716468,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1576474186"
+    "osmId": "way/1576474186",
+    "imagem": "ecatege-contabilidade.svg"
   },
   {
     "nome": "EEEP Professor Walquer Cavalcante Maia",
@@ -1830,11 +1879,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/eemtiwalquer/",
     "latitude": -4.9459376,
     "longitude": -37.9821892,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7105700334"
+    "osmId": "node/7105700334",
+    "imagem": "eeep-professor-walquer-cavalcante-maia.svg"
   },
   {
     "nome": "EEFM Manuel Matoso Filho",
@@ -1847,11 +1897,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/matosofilho/",
     "latitude": -4.9393937,
     "longitude": -37.9718746,
     "fonte": "OpenStreetMap",
-    "osmId": "node/9057137686"
+    "osmId": "node/9057137686",
+    "imagem": "eefm-manuel-matoso-filho.svg"
   },
   {
     "nome": "EEM Manuel Matoso Filho",
@@ -1864,11 +1915,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/matosofilho/",
     "latitude": -4.9308607,
     "longitude": -37.9666154,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1561101442"
+    "osmId": "way/1561101442",
+    "imagem": "eem-manuel-matoso-filho.svg"
   },
   {
     "nome": "EEMTI Governador Flávio Marcílio",
@@ -1881,11 +1933,12 @@
     "horario": "",
     "telefone": "",
     "site": "https://www.instagram.com/tempointegralfm",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/tempointegralfm/",
     "latitude": -4.9380821,
     "longitude": -37.9718256,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1560573815"
+    "osmId": "way/1560573815",
+    "imagem": "eemti-governador-flavio-marcilio.svg"
   },
   {
     "nome": "Elizabeth Cabelereira",
@@ -1949,11 +2002,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/escola_mariamartinsdecarvalho/",
     "latitude": -4.9527769,
     "longitude": -37.987627,
     "fonte": "OpenStreetMap",
-    "osmId": "way/673598483"
+    "osmId": "way/673598483",
+    "imagem": "emeief-maria-martins-de-carvalho.svg"
   },
   {
     "nome": "Erica Vieria Advocacia",
@@ -1966,11 +2020,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/ericavieiraadv/",
     "latitude": -4.9331286,
     "longitude": -37.9828833,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1462902550"
+    "osmId": "way/1462902550",
+    "imagem": "erica-vieria-advocacia.svg"
   },
   {
     "nome": "Escola Bezerra de Menezes",
@@ -1983,11 +2038,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/ebmdeolhonofuturo/",
     "latitude": -4.9371647,
     "longitude": -37.968797,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1560573884"
+    "osmId": "way/1560573884",
+    "imagem": "escola-bezerra-de-menezes.svg"
   },
   {
     "nome": "Escola de Ensino Fundamental Coronel Murilo Serpa",
@@ -2000,11 +2056,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/escolamuriloserpa/",
     "latitude": -4.9430566,
     "longitude": -37.9720073,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1562415041"
+    "osmId": "way/1562415041",
+    "imagem": "escola-de-ensino-fundamental-coronel-murilo-serpa.svg"
   },
   {
     "nome": "Escola Jeová Costa Lima",
@@ -2034,11 +2091,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/juarezsantiagodelima/",
     "latitude": -4.9564344,
     "longitude": -37.9987227,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1562415004"
+    "osmId": "way/1562415004",
+    "imagem": "escola-juarez-santiago-de-lima.svg"
   },
   {
     "nome": "Escola Municipal Ana Xavier Lopes",
@@ -2051,11 +2109,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/escola_anaxavierlopes/",
     "latitude": -4.9350478,
     "longitude": -37.9867936,
     "fonte": "OpenStreetMap",
-    "osmId": "way/972609187"
+    "osmId": "way/972609187",
+    "imagem": "escola-municipal-ana-xavier-lopes.svg"
   },
   {
     "nome": "Escola Municipal Coração de Jesus",
@@ -2068,11 +2127,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/escola_coracao_de_jesus/",
     "latitude": -4.925718,
     "longitude": -37.9665494,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1462617152"
+    "osmId": "way/1462617152",
+    "imagem": "escola-municipal-coracao-de-jesus.svg"
   },
   {
     "nome": "Escola Municipal Manuelito Maia Meireles",
@@ -2085,11 +2145,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/manuelitomaiameireles/",
     "latitude": -4.9227882,
     "longitude": -37.9773765,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1462483512"
+    "osmId": "way/1462483512",
+    "imagem": "escola-municipal-manuelito-maia-meireles.svg"
   },
   {
     "nome": "Escola Municipal Margarida Maria Martins",
@@ -2119,11 +2180,12 @@
     "horario": "",
     "telefone": "5588996374961",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/escolapelopidas/",
     "latitude": -4.94908,
     "longitude": -37.9633821,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1558920609"
+    "osmId": "way/1558920609",
+    "imagem": "escola-municipal-raimundo-pelopidas-de-araujo.svg"
   },
   {
     "nome": "Escola Novo Mundo",
@@ -2153,11 +2215,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/escolatiabenilce/",
     "latitude": -4.9338601,
     "longitude": -37.9699512,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1558920631"
+    "osmId": "way/1558920631",
+    "imagem": "escola-tia-benilce.svg"
   },
   {
     "nome": "Espaço Arte",
@@ -2221,11 +2284,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/espetinho_o_amigao/",
     "latitude": -4.934497,
     "longitude": -37.9714122,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1576474193"
+    "osmId": "way/1576474193",
+    "imagem": "espetinho-o-amigao.svg"
   },
   {
     "nome": "Espetinhos & Comidas Brisa Da Lagoa",
@@ -2306,11 +2370,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/galenofarma/",
     "latitude": -4.9390729,
     "longitude": -37.9747074,
     "fonte": "OpenStreetMap",
-    "osmId": "way/871990121"
+    "osmId": "way/871990121",
+    "imagem": "farmacia-galeno.svg"
   },
   {
     "nome": "Fatinha Cabeleireira",
@@ -2442,11 +2507,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/frota_construcao/",
     "latitude": -4.9395623,
     "longitude": -37.9750633,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6910740667"
+    "osmId": "node/6910740667",
+    "imagem": "frota-construcao.svg"
   },
   {
     "nome": "Gabriella Bolos",
@@ -2544,11 +2610,12 @@
     "horario": "",
     "telefone": "",
     "site": "http://giramundotransportes.com/",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/giramundotransportes/",
     "latitude": -4.9267396,
     "longitude": -37.9710631,
     "fonte": "OpenStreetMap",
-    "osmId": "node/14206945030"
+    "osmId": "node/14206945030",
+    "imagem": "giramundo-transportes.svg"
   },
   {
     "nome": "Glamour Russas",
@@ -2561,11 +2628,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/_glamourrussas/",
     "latitude": -4.9390626,
     "longitude": -37.9754372,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6923484965"
+    "osmId": "node/6923484965",
+    "imagem": "glamour-russas.svg"
   },
   {
     "nome": "Gp Auto Center Alinhamentos",
@@ -2595,11 +2663,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/gran_docura/",
     "latitude": -4.9418125,
     "longitude": -37.9770622,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6940027191"
+    "osmId": "node/6940027191",
+    "imagem": "gran-docura-confeitaria.svg"
   },
   {
     "nome": "Grand Fort Comercial de veiculos",
@@ -2629,11 +2698,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/supergranjeiro/",
     "latitude": -4.9413091,
     "longitude": -37.9829709,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1462870996"
+    "osmId": "way/1462870996",
+    "imagem": "granjeiro-catumbela.svg"
   },
   {
     "nome": "Guto's Pizzaria",
@@ -2646,11 +2716,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/_gutospizzaria/",
     "latitude": -4.9345627,
     "longitude": -37.9695625,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6857787182"
+    "osmId": "node/6857787182",
+    "imagem": "gutos-pizzaria.svg"
   },
   {
     "nome": "Habede Sol Papelaria",
@@ -2680,7 +2751,7 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/hayai_sushi/",
     "latitude": -4.9435625,
     "longitude": -37.9675636,
     "fonte": "OpenStreetMap",
@@ -2731,11 +2802,12 @@
     "horario": "",
     "telefone": "5588999947072",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/hotelmorada_russas/",
     "latitude": -4.9404373,
     "longitude": -37.9751892,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7167030359"
+    "osmId": "node/7167030359",
+    "imagem": "hotel-morada.svg"
   },
   {
     "nome": "Hotel Veredas do vale",
@@ -2748,11 +2820,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/veredasdovalehotel/",
     "latitude": -4.9461396,
     "longitude": -37.991958,
     "fonte": "OpenStreetMap",
-    "osmId": "way/485604300"
+    "osmId": "way/485604300",
+    "imagem": "hotel-veredas-do-vale.svg"
   },
   {
     "nome": "IDEALTEC Peças & Serviços",
@@ -2816,11 +2889,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/jm_motosoficial/",
     "latitude": -4.9325347,
     "longitude": -37.9679231,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1561460333"
+    "osmId": "way/1561460333",
+    "imagem": "jmmotos.svg"
   },
   {
     "nome": "Jonas Auto Center",
@@ -2850,11 +2924,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/jorvidistribuidora_/",
     "latitude": -4.9325268,
     "longitude": -37.9680018,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1561460331"
+    "osmId": "way/1561460331",
+    "imagem": "jorvi-distribuidora.svg"
   },
   {
     "nome": "Josa's Bar",
@@ -2952,11 +3027,12 @@
     "horario": "Mo-Sa 08:00-18:00",
     "telefone": "558834113555",
     "site": "http://www.karajasmodas.com.br",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/karajas_russas/",
     "latitude": -4.9393173,
     "longitude": -37.974585,
     "fonte": "OpenStreetMap",
-    "osmId": "node/4548511696"
+    "osmId": "node/4548511696",
+    "imagem": "karajas-modas.svg"
   },
   {
     "nome": "Karoline Presentes",
@@ -2986,11 +3062,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/ketri.acessorios/",
     "latitude": -4.9256873,
     "longitude": -37.9680634,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7050513490"
+    "osmId": "node/7050513490",
+    "imagem": "ketri-acessorios-russas-ce.svg"
   },
   {
     "nome": "Ki Pizza Delivery",
@@ -3020,11 +3097,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/kipao_russas/",
     "latitude": -4.9328668,
     "longitude": -37.9853581,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1463217744"
+    "osmId": "way/1463217744",
+    "imagem": "kipao.svg"
   },
   {
     "nome": "Lampião e Maria Bonita choperia petiscaria",
@@ -3088,11 +3166,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/landuarussas/",
     "latitude": -4.9321246,
     "longitude": -37.9679511,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1561460291"
+    "osmId": "way/1561460291",
+    "imagem": "landua.svg"
   },
   {
     "nome": "Lava Jato - Limp Car",
@@ -3143,7 +3222,8 @@
     "latitude": -4.9404373,
     "longitude": -37.9756889,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7140214275"
+    "osmId": "node/7140214275",
+    "facebook": "https://www.facebook.com/pages/category/Beer-Garden/Le-Caipirinha-Bar-Petiscos-1111904175513834/"
   },
   {
     "nome": "Lê paladar buffet",
@@ -3156,11 +3236,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/buffet_lepaladar/",
     "latitude": -4.9420624,
     "longitude": -37.9684372,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6970302349"
+    "osmId": "node/6970302349",
+    "imagem": "le-paladar-buffet.svg"
   },
   {
     "nome": "Lepore",
@@ -3296,7 +3377,8 @@
     "latitude": -4.9265623,
     "longitude": -37.9626884,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7041010813"
+    "osmId": "node/7041010813",
+    "facebook": "https://www.facebook.com/fernando.cell.7545"
   },
   {
     "nome": "Loja Posto rumasa",
@@ -3343,11 +3425,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/galenoloterias_/",
     "latitude": -4.9393125,
     "longitude": -37.9748116,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6907311386"
+    "osmId": "node/6907311386",
+    "imagem": "loteria-galeno-ltda.svg"
   },
   {
     "nome": "Loureiro Motopeças",
@@ -3377,11 +3460,12 @@
     "horario": "07:30-11:30,13:00-17:00",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/louro_construcao/",
     "latitude": -4.9383106,
     "longitude": -37.9842242,
     "fonte": "OpenStreetMap",
-    "osmId": "way/775705933"
+    "osmId": "way/775705933",
+    "imagem": "louro-construcao.svg"
   },
   {
     "nome": "Luciano Ótica",
@@ -3394,11 +3478,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/lucianooticarussas/",
     "latitude": -4.9391875,
     "longitude": -37.9753113,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6916441665"
+    "osmId": "node/6916441665",
+    "imagem": "luciano-otica.svg"
   },
   {
     "nome": "lv.loja",
@@ -3462,11 +3547,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/mais_frio01/",
     "latitude": -4.931453,
     "longitude": -37.9837383,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1462902531"
+    "osmId": "way/1462902531",
+    "imagem": "mais-frio-refrigeracao-automotiva.svg"
   },
   {
     "nome": "Mammi's Sabor Caseiro",
@@ -3479,7 +3565,7 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/mammis_restaurante/",
     "latitude": -4.9420624,
     "longitude": -37.9676857,
     "fonte": "OpenStreetMap",
@@ -3496,11 +3582,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/lojasmaravilha/",
     "latitude": -4.9381876,
     "longitude": -37.973938,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6897004986"
+    "osmId": "node/6897004986",
+    "imagem": "maravilha-shopping.svg"
   },
   {
     "nome": "Marcos Auto Elétrica",
@@ -3581,11 +3668,12 @@
     "horario": "",
     "telefone": "5588992007308",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/matheussalgados/",
     "latitude": -4.9218125,
     "longitude": -37.9866867,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7080908006"
+    "osmId": "node/7080908006",
+    "imagem": "matheus-salgados-bolo-doce.svg"
   },
   {
     "nome": "Max cabeleleiro",
@@ -3598,11 +3686,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/max_cabeleireiro_/",
     "latitude": -4.9369321,
     "longitude": -37.9760179,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1576474184"
+    "osmId": "way/1576474184",
+    "imagem": "max-cabeleleiro.svg"
   },
   {
     "nome": "Maximum fitness",
@@ -3615,11 +3704,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/maximumfitnessoficial/",
     "latitude": -4.9397699,
     "longitude": -37.9681051,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1462617132"
+    "osmId": "way/1462617132",
+    "imagem": "maximum-fitness.svg"
   },
   {
     "nome": "Mercadinho  Russano",
@@ -3938,11 +4028,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/mixmateusrussasoficial/",
     "latitude": -4.9277357,
     "longitude": -37.9623548,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1493774261"
+    "osmId": "way/1493774261",
+    "imagem": "mix-mateus.svg"
   },
   {
     "nome": "Morena Bunita",
@@ -3955,11 +4046,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/lojamorenabunita/",
     "latitude": -4.9409375,
     "longitude": -37.9784393,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6943904527"
+    "osmId": "node/6943904527",
+    "imagem": "morena-bunita.svg"
   },
   {
     "nome": "MorenahBella",
@@ -3972,11 +4064,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/morenah.bella/",
     "latitude": -4.9339587,
     "longitude": -37.987641,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1463242889"
+    "osmId": "way/1463242889",
+    "imagem": "morenahbella.svg"
   },
   {
     "nome": "Motel Bosque dos Namorados",
@@ -4023,11 +4116,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/medievalpremium/",
     "latitude": -4.949306,
     "longitude": -37.9907433,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1462433056"
+    "osmId": "way/1462433056",
+    "imagem": "motel-medieval.svg"
   },
   {
     "nome": "Moto Rock Bar Burger",
@@ -4057,11 +4151,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/mototaxi_russas/",
     "latitude": -4.9488261,
     "longitude": -37.9888097,
     "fonte": "OpenStreetMap",
-    "osmId": "way/640652816"
+    "osmId": "way/640652816",
+    "imagem": "mototaxi.svg"
   },
   {
     "nome": "Mototáxi 24 Horas",
@@ -4091,11 +4186,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/barbeariamr.oliveirarussas/",
     "latitude": -4.9294236,
     "longitude": -37.9689209,
     "fonte": "OpenStreetMap",
-    "osmId": "node/14206945304"
+    "osmId": "node/14206945304",
+    "imagem": "mr-oliveira.svg"
   },
   {
     "nome": "MS Lanches",
@@ -4263,11 +4359,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/butano.ramalho/",
     "latitude": -4.935328,
     "longitude": -37.9711028,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1575979204"
+    "osmId": "way/1575979204",
+    "imagem": "nacionalgas.svg"
   },
   {
     "nome": "Nicolly Monteiro",
@@ -4280,11 +4377,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/nicollymonteirocilios/",
     "latitude": -4.9466877,
     "longitude": -37.9863129,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7098926517"
+    "osmId": "node/7098926517",
+    "imagem": "nicolly-monteiro.svg"
   },
   {
     "nome": "Nossa Farma",
@@ -4331,11 +4429,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/oberguinha/",
     "latitude": -4.9335378,
     "longitude": -37.9710574,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1575979262"
+    "osmId": "way/1575979262",
+    "imagem": "o-berguinha.svg"
   },
   {
     "nome": "O Diógenes",
@@ -4348,11 +4447,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/churrascariaodiogenes/",
     "latitude": -4.9478402,
     "longitude": -37.9930977,
     "fonte": "OpenStreetMap",
-    "osmId": "way/243491730"
+    "osmId": "way/243491730",
+    "imagem": "o-diogenes.svg"
   },
   {
     "nome": "Obalta Construções",
@@ -4382,11 +4482,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/odontovital_/",
     "latitude": -4.9350144,
     "longitude": -37.971454,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1576474204"
+    "osmId": "way/1576474204",
+    "imagem": "odonto-vital.svg"
   },
   {
     "nome": "OdontoMED",
@@ -4399,11 +4500,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/odontomed_/",
     "latitude": -4.9342214,
     "longitude": -37.9707755,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1575979275"
+    "osmId": "way/1575979275",
+    "imagem": "odontomed.svg"
   },
   {
     "nome": "Oficina do Corpo",
@@ -4416,11 +4518,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/oficina.docorpo_academia/",
     "latitude": -4.9378361,
     "longitude": -37.9735632,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1576925665"
+    "osmId": "way/1576925665",
+    "imagem": "oficina-do-corpo.svg"
   },
   {
     "nome": "OFICINA E REVENDA SÃO CRISTÓVÃO",
@@ -4433,11 +4536,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/ofic_inasaocristovao/",
     "latitude": -4.9426962,
     "longitude": -37.9714503,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1562415045"
+    "osmId": "way/1562415045",
+    "imagem": "oficina-e-revenda-sao-cristovao.svg"
   },
   {
     "nome": "Oficina J.L",
@@ -4467,11 +4571,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/marcianoautocenter/",
     "latitude": -4.93319,
     "longitude": -37.982826,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1462902551"
+    "osmId": "way/1462902551",
+    "imagem": "oficina-o-marciano.svg"
   },
   {
     "nome": "Oficina O Nildinho",
@@ -4518,11 +4623,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/adezivacomunicacao/",
     "latitude": -4.9246874,
     "longitude": -37.984314,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7078630503"
+    "osmId": "node/7078630503",
+    "imagem": "outdoor-8-adeziva-comunicacao-visual.svg"
   },
   {
     "nome": "Padaria São Miguel",
@@ -4552,11 +4658,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/paguemenosrussas/",
     "latitude": -4.9402106,
     "longitude": -37.9749782,
     "fonte": "OpenStreetMap",
-    "osmId": "way/646619964"
+    "osmId": "way/646619964",
+    "imagem": "pague-menos.svg"
   },
   {
     "nome": "Panificadora Ellen",
@@ -4586,11 +4693,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/padariadohelder/",
     "latitude": -4.9400373,
     "longitude": -37.9760545,
     "fonte": "OpenStreetMap",
-    "osmId": "way/813677338"
+    "osmId": "way/813677338",
+    "imagem": "panificadora-nossa-senhora-de-fatima.svg"
   },
   {
     "nome": "Panificadora Predileta",
@@ -4620,11 +4728,12 @@
     "horario": "",
     "telefone": "5588992118312",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/pansalvino/",
     "latitude": -4.9393125,
     "longitude": -37.9808121,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7141796912"
+    "osmId": "node/7141796912",
+    "imagem": "panificadora-salvino.svg"
   },
   {
     "nome": "Pasmac Construções",
@@ -4654,11 +4763,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/paulodasbikes/",
     "latitude": -4.9414377,
     "longitude": -37.9754372,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6952726961"
+    "osmId": "node/6952726961",
+    "imagem": "paulo-das-bike.svg"
   },
   {
     "nome": "PEPEIA BAR",
@@ -4756,11 +4866,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/_pivoshop/",
     "latitude": -4.9393125,
     "longitude": -37.9756889,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6925056247"
+    "osmId": "node/6925056247",
+    "imagem": "pivo-shop.svg"
   },
   {
     "nome": "PIZZARIA VPI",
@@ -4773,11 +4884,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/pizzaria_vpi/",
     "latitude": -4.9327265,
     "longitude": -37.9832363,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1463185336"
+    "osmId": "way/1463185336",
+    "imagem": "pizzaria-vpi.svg"
   },
   {
     "nome": "Pizzas Caseiras da Mira",
@@ -4841,11 +4953,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/postocasanova_russas/",
     "latitude": -4.9354072,
     "longitude": -37.9709423,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1560573808"
+    "osmId": "way/1560573808",
+    "imagem": "posto-casa-nova.svg"
   },
   {
     "nome": "Posto Chapadão",
@@ -4875,11 +4988,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/postoideal_2/",
     "latitude": -4.9229374,
     "longitude": -37.9863129,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7078630635"
+    "osmId": "node/7078630635",
+    "imagem": "posto-ideal.svg"
   },
   {
     "nome": "Posto Ipiranga",
@@ -4943,11 +5057,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/pousada_cartier/",
     "latitude": -4.9483123,
     "longitude": -37.9919357,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7084818072"
+    "osmId": "node/7084818072",
+    "imagem": "pousada-cartier.svg"
   },
   {
     "nome": "Pousada Cê Ki Sabe",
@@ -4977,11 +5092,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/pousada_freire10/",
     "latitude": -4.9394374,
     "longitude": -37.979187,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7126988068"
+    "osmId": "node/7126988068",
+    "imagem": "pousada-freire.svg"
   },
   {
     "nome": "Pousada Nova Imperial",
@@ -5028,11 +5144,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/primeeburguerr/",
     "latitude": -4.9393365,
     "longitude": -37.9617609,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1565008887"
+    "osmId": "way/1565008887",
+    "imagem": "prime-burguer.svg"
   },
   {
     "nome": "Prime Cell",
@@ -5045,11 +5162,12 @@
     "horario": "",
     "telefone": "5588992638421",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/primecell.russas/",
     "latitude": -4.9378014,
     "longitude": -37.9735255,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1576925664"
+    "osmId": "way/1576925664",
+    "imagem": "prime-cell.svg"
   },
   {
     "nome": "Prime center academia",
@@ -5062,11 +5180,12 @@
     "horario": "",
     "telefone": "5588992213274",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/primecenteracademia/",
     "latitude": -4.9377342,
     "longitude": -37.9715418,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1560573834"
+    "osmId": "way/1560573834",
+    "imagem": "prime-center-academia.svg"
   },
   {
     "nome": "Primo's Marmitaria E Pizzaria",
@@ -5096,11 +5215,12 @@
     "horario": "24/7",
     "telefone": "558834111410",
     "site": "http://www.princesahotel.com.br",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/princesahotel/",
     "latitude": -4.9375429,
     "longitude": -37.9772585,
     "fonte": "OpenStreetMap",
-    "osmId": "node/4548509803"
+    "osmId": "node/4548509803",
+    "imagem": "princesa-hotel.svg"
   },
   {
     "nome": "R GYM",
@@ -5113,11 +5233,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/r_gym1/",
     "latitude": -4.9461672,
     "longitude": -37.9839841,
     "fonte": "OpenStreetMap",
-    "osmId": "way/640623443"
+    "osmId": "way/640623443",
+    "imagem": "r-gym.svg"
   },
   {
     "nome": "R13 SPORTS",
@@ -5130,11 +5251,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/r13.sports/",
     "latitude": -4.9334345,
     "longitude": -37.9673291,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1562282162"
+    "osmId": "way/1562282162",
+    "imagem": "r13-sports.svg"
   },
   {
     "nome": "Rabelo Supermercado , Farmácia e Academia",
@@ -5147,11 +5269,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/rabelosupermercado/",
     "latitude": -4.9389725,
     "longitude": -37.9777015,
     "fonte": "OpenStreetMap",
-    "osmId": "way/842898598"
+    "osmId": "way/842898598",
+    "imagem": "rabelo-supermercado-farmacia-e-academia.svg"
   },
   {
     "nome": "Raízes Palhano",
@@ -5164,11 +5287,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/raizesdepalhano/",
     "latitude": -4.9316567,
     "longitude": -37.968235,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1561460310"
+    "osmId": "way/1561460310",
+    "imagem": "raizes-palhano.svg"
   },
   {
     "nome": "Restaurante Universitário UFC - Campus Russas",
@@ -5181,11 +5305,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/rudaufcrussas/",
     "latitude": -4.9401875,
     "longitude": -37.9774361,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7137714489"
+    "osmId": "node/7137714489",
+    "imagem": "restaurante-universitario-ufc-campus-russas.svg"
   },
   {
     "nome": "Retifica De Cabeçotes",
@@ -5215,11 +5340,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/rogerio_refrigeracoes/",
     "latitude": -4.9371583,
     "longitude": -37.9728456,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1576925651"
+    "osmId": "way/1576925651",
+    "imagem": "rogerio-refrigeracoes.svg"
   },
   {
     "nome": "Roma",
@@ -5232,11 +5358,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/hotel.roma.russas/",
     "latitude": -4.9444092,
     "longitude": -37.9806279,
     "fonte": "OpenStreetMap",
-    "osmId": "way/641272922"
+    "osmId": "way/641272922",
+    "imagem": "roma.svg"
   },
   {
     "nome": "Sabor da terra",
@@ -5419,11 +5546,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/stheticlinic/",
     "latitude": -4.9410625,
     "longitude": -37.9788132,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7129468438"
+    "osmId": "node/7129468438",
+    "imagem": "stheticlinic.svg"
   },
   {
     "nome": "Stopcar Estética Automotiva",
@@ -5487,11 +5615,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/supergranjeiro/",
     "latitude": -4.9336169,
     "longitude": -37.9680475,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1462433046"
+    "osmId": "way/1462433046",
+    "imagem": "supermercado-granjeiro.svg"
   },
   {
     "nome": "Supermercado Queiroz",
@@ -5504,11 +5633,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/queirozderussas/",
     "latitude": -4.9390539,
     "longitude": -37.9751813,
     "fonte": "OpenStreetMap",
-    "osmId": "way/871990130"
+    "osmId": "way/871990130",
+    "imagem": "supermercado-queiroz.svg"
   },
   {
     "nome": "SV MOTOPEÇAS & LAVA RAPIDO",
@@ -5538,11 +5668,12 @@
     "horario": "",
     "telefone": "5588992508812",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/ravantacografos/",
     "latitude": -4.9271624,
     "longitude": -37.9695933,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1561404191"
+    "osmId": "way/1561404191",
+    "imagem": "tacografos-ravan.svg"
   },
   {
     "nome": "Ticabar",
@@ -5555,11 +5686,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/ticabar.ofc/",
     "latitude": -4.9284377,
     "longitude": -37.9636879,
     "fonte": "OpenStreetMap",
-    "osmId": "node/7027281056"
+    "osmId": "node/7027281056",
+    "imagem": "ticabar.svg"
   },
   {
     "nome": "Tokaia Green's Pub",
@@ -5623,11 +5755,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/unecimoficial/",
     "latitude": -4.942953,
     "longitude": -37.9781168,
     "fonte": "OpenStreetMap",
-    "osmId": "way/641272912"
+    "osmId": "way/641272912",
+    "imagem": "unecim.svg"
   },
   {
     "nome": "Universidade Federal do Ceará",
@@ -5640,11 +5773,12 @@
     "horario": "",
     "telefone": "558834119218",
     "site": "http://www.russas.ufc.br/",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/ufcrussas/",
     "latitude": -4.9471687,
     "longitude": -37.9742619,
     "fonte": "OpenStreetMap",
-    "osmId": "relation/13871733"
+    "osmId": "relation/13871733",
+    "imagem": "universidade-federal-do-ceara.svg"
   },
   {
     "nome": "ValeS☀️L",
@@ -5657,11 +5791,12 @@
     "horario": "",
     "telefone": "5588997175937",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/valesol_energiasolar/",
     "latitude": -4.9356392,
     "longitude": -37.9723584,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1575979231"
+    "osmId": "way/1575979231",
+    "imagem": "valesl.svg"
   },
   {
     "nome": "Vallere Fashion",
@@ -5708,11 +5843,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/vidracariametalnorte/",
     "latitude": -4.9278585,
     "longitude": -37.9767107,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1462483464"
+    "osmId": "way/1462483464",
+    "imagem": "vidracaria-metal-norte.svg"
   },
   {
     "nome": "Vidraçaria Russana",
@@ -5729,7 +5865,8 @@
     "latitude": -4.9405627,
     "longitude": -37.9769363,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6933157615"
+    "osmId": "node/6933157615",
+    "facebook": "https://www.facebook.com/VRrussas"
   },
   {
     "nome": "Vr Modas",
@@ -5776,11 +5913,12 @@
     "horario": "",
     "telefone": "",
     "site": "",
-    "instagram": "",
+    "instagram": "https://www.instagram.com/yaramacielhair.studio/",
     "latitude": -4.9451876,
     "longitude": -37.9715614,
     "fonte": "OpenStreetMap",
-    "osmId": "node/6991098311"
+    "osmId": "node/6991098311",
+    "imagem": "yara-maciel-cosmeticos-hair-stylist.svg"
   },
   {
     "nome": "Zabela acessorios",
