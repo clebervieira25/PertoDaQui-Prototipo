@@ -3476,3 +3476,72 @@ select:focus-visible {
   .hero-vitrine-anuncie { padding-left: 48px; padding-right: 48px; }
   .vitrine-seta { width: 30px; height: 30px; }
 }
+
+/* Primeira vitrine: texto do anúncio inteiro, sem encostar nas
+   bordas nem nas setas laterais (28/12/2026). A altura fixa de
+   100px cortava título/subtítulo/botão no celular estreito. */
+.cabecalho-fixo .anuncios-container {
+  height: auto;
+  min-height: 112px;
+  max-height: none;
+}
+.cabecalho-fixo .anuncio-slide {
+  height: auto;
+  min-height: 112px;
+  padding: 16px 64px;
+  gap: 18px;
+}
+.cabecalho-fixo .anuncio-anuncie-texto,
+.cabecalho-fixo .anuncio-estabelecimento-texto {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.cabecalho-fixo .anuncio-anuncie-texto strong,
+.cabecalho-fixo .anuncio-anuncie-texto span,
+.cabecalho-fixo .anuncio-estabelecimento-texto strong,
+.cabecalho-fixo .anuncio-estabelecimento-texto span {
+  overflow-wrap: break-word;
+}
+.cabecalho-fixo .anuncio-anuncie-cta,
+.cabecalho-fixo .anuncio-ver-perfil {
+  flex: none;
+  white-space: nowrap;
+}
+.cabecalho-fixo .anuncio-estabelecimento img {
+  max-width: 38%;
+}
+
+@media (max-width: 650px) {
+  .cabecalho-fixo .anuncios-container {
+    min-height: 132px;
+  }
+  .cabecalho-fixo .anuncio-slide {
+    min-height: 132px;
+    padding: 16px 52px;
+    gap: 12px;
+  }
+  /* No celular estreito, título, subtítulo e botão empilham:
+     nada fica espremido entre as setas. */
+  .cabecalho-fixo .anuncio-anuncie {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .cabecalho-fixo .anuncio-anuncie-texto strong {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .cabecalho-fixo .anuncio-anuncie-texto span {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .cabecalho-fixo .anuncio-estabelecimento img {
+    width: 34%;
+    max-width: 34%;
+    height: 76px;
+  }
+  .cabecalho-fixo .anuncio-estabelecimento-texto strong {
+    font-size: 16px;
+    line-height: 1.2;
+  }
+}
