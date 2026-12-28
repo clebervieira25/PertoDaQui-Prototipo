@@ -338,6 +338,44 @@ function FotoEstabelecimento({ item, imagensCarregadas, className }) {
   )
 }
 
+
+// Contador animado (modelo Directone): sobe até o número real
+// quando aparece na tela; sem movimento para quem prefere menos.
+function ContadorAnimado({ valor }) {
+  const [exibido, setExibido] = useState(0)
+  const ref = useRef(null)
+  useEffect(() => {
+    const elemento = ref.current
+    if (!elemento) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setExibido(valor)
+      return
+    }
+    let quadro
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        if (!entradas[0].isIntersecting) return
+        observador.disconnect()
+        const inicio = performance.now()
+        const duracao = 1200
+        const passo = (agoraMs) => {
+          const progresso = Math.min(1, (agoraMs - inicio) / duracao)
+          setExibido(Math.round(valor * (1 - Math.pow(1 - progresso, 3))))
+          if (progresso < 1) quadro = requestAnimationFrame(passo)
+        }
+        quadro = requestAnimationFrame(passo)
+      },
+      { threshold: 0.4 },
+    )
+    observador.observe(elemento)
+    return () => {
+      observador.disconnect()
+      if (quadro) cancelAnimationFrame(quadro)
+    }
+  }, [valor])
+  return <span ref={ref}>{exibido.toLocaleString('pt-BR')}</span>
+}
+
 // Botão "Perto de mim" + status da localização (usado no hero e nos filtros).
 function ControlePertoDeMim({
   status,
@@ -720,6 +758,7 @@ function App() {
   const [avisoCompartilhar, setAvisoCompartilhar] = useState('')
   const [imagensCarregadas, setImagensCarregadas] = useState({})
   const [indiceVitrine, setIndiceVitrine] = useState(0)
+  const [abaCategoria, setAbaCategoria] = useState('Alimentação')
   const [indiceAnuncio, setIndiceAnuncio] = useState(0)
   const [vitrinePausada, setVitrinePausada] = useState(false)
   const [anuncioPausado, setAnuncioPausado] = useState(false)
@@ -1303,6 +1342,34 @@ function App() {
     }
     return contagem
   }, [listaEstabelecimentos])
+
+  const totalBairros = useMemo(
+    () =>
+      new Set(
+        listaEstabelecimentos
+          .map((item) => item.bairro?.trim())
+          .filter(Boolean),
+      ).size,
+    [listaEstabelecimentos],
+  )
+  const totalComWhatsApp = useMemo(
+    () => listaEstabelecimentos.filter((item) => item.telefone).length,
+    [listaEstabelecimentos],
+  )
+  // Abas por categoria (modelo Directing): comércios da aba com
+  // foto real primeiro, sem inventar popularidade.
+  const itensAbaCategoria = useMemo(
+    () =>
+      listaEstabelecimentos
+        .filter((item) => item.categoria === abaCategoria)
+        .sort((a, b) => {
+          const fotoA = a.imagem ? 0 : 1
+          const fotoB = b.imagem ? 0 : 1
+          return fotoA - fotoB || a.nome.localeCompare(b.nome, 'pt-BR')
+        })
+        .slice(0, 8),
+    [listaEstabelecimentos, abaCategoria],
+  )
   const pertoDestaque = useMemo(() => {
     if (!localizacaoUsuario) return []
     return listaEstabelecimentos
@@ -1455,11 +1522,16 @@ function App() {
       </div>
 
       <main id="inicio">
-        <section className="hero">
+        <section
+          className="hero hero-noite"
+          style={{
+            backgroundImage: `linear-gradient(100deg, rgba(7, 38, 30, .92) 30%, rgba(7, 38, 30, .55) 65%, rgba(7, 38, 30, .35)), url(${import.meta.env.BASE_URL}images/russas-noite.svg)`,
+          }}
+        >
           <div className="hero-conteudo">
             <div className="etiqueta-hero">
               <Sparkles size={15} />
-              <span>Descubra o melhor da sua região</span>
+              <span>Descubra o melhor de Russas, Ceará</span>
             </div>
 
             <h1>
@@ -1469,8 +1541,8 @@ function App() {
             </h1>
 
             <p className="hero-descricao">
-              Encontre lugares incríveis, descubra novos negócios
-              e valorize quem faz parte da sua cidade.
+              Comércios, serviços e a agenda da cidade num lugar só.
+              Ache perto, fale no WhatsApp e valorize quem é daqui.
             </p>
 
             <form className="busca-principal" onSubmit={confirmarBusca} role="search">
@@ -1604,8 +1676,30 @@ function App() {
               </>
             )}
           </div>
+          <p className="hero-foto-credito">
+            Russas à noite — Igreja Matriz iluminada. Foto: Prefeitura de
+            Russas (@prefeituraderussasoficial)
+          </p>
         </section>
 
+        <section className="contadores-home" aria-label="Números do PertoDaqui">
+          <div className="contador-item">
+            <strong><ContadorAnimado valor={listaEstabelecimentos.length} /></strong>
+            <span>estabelecimentos em Russas</span>
+          </div>
+          <div className="contador-item">
+            <strong><ContadorAnimado valor={categorias.length - 1} /></strong>
+            <span>categorias para explorar</span>
+          </div>
+          <div className="contador-item">
+            <strong><ContadorAnimado valor={totalBairros} /></strong>
+            <span>bairros com comércios</span>
+          </div>
+          <div className="contador-item">
+            <strong><ContadorAnimado valor={totalComWhatsApp} /></strong>
+            <span>com telefone ou WhatsApp</span>
+          </div>
+        </section>
 
         {semFiltroAtivo && (
           <section className="destaques-home" aria-label="Destaques do PertoDaqui">
@@ -1622,11 +1716,11 @@ function App() {
               <div className="categorias-destaque">
                 {categorias
                   .filter(({ nome }) => nome !== 'Todos')
-                  .map(({ nome, icone: Icon }) => (
+                  .map(({ nome, icone: Icon }, indiceCategoria) => (
                     <button
                       key={nome}
                       type="button"
-                      className="categoria-destaque"
+                      className={`categoria-destaque categoria-cor-${indiceCategoria % 6}`}
                       onClick={() => escolherCategoria(nome)}
                     >
                       <Icon size={20} aria-hidden="true" />
@@ -1635,6 +1729,90 @@ function App() {
                     </button>
                   ))}
               </div>
+            </div>
+
+
+            <div className="bloco-destaque">
+              <div className="bloco-cabecalho">
+                <div>
+                  <span className="sobretitulo">EXPLORE POR ABA</span>
+                  <h2>Comércios por categoria</h2>
+                </div>
+                <button
+                  type="button"
+                  className="ver-todos"
+                  onClick={() => escolherCategoria(abaCategoria)}
+                >
+                  Ver todos de {abaCategoria} <ArrowRight size={17} />
+                </button>
+              </div>
+              <div className="abas-categoria" role="tablist" aria-label="Categorias">
+                {categorias
+                  .filter(({ nome }) => nome !== 'Todos')
+                  .map(({ nome, icone: Icon }) => (
+                    <button
+                      key={nome}
+                      type="button"
+                      role="tab"
+                      aria-selected={abaCategoria === nome}
+                      className={`aba-categoria ${abaCategoria === nome ? 'aba-ativa' : ''}`}
+                      onClick={() => setAbaCategoria(nome)}
+                    >
+                      <Icon size={16} aria-hidden="true" /> {nome}
+                      <strong>{contagemCategorias.get(nome) ?? 0}</strong>
+                    </button>
+                  ))}
+              </div>
+              <div className="trilho-cards" key={abaCategoria}>
+                {itensAbaCategoria.map((item) => (
+                  <CardEstabelecimento
+                    key={item.id}
+                    item={item}
+                    imagensCarregadas={imagensCarregadas}
+                    favorito={favoritos.includes(item.id)}
+                    aoAlternarFavorito={alternarFavorito}
+                    aoAbrir={(selecionado) => abrirPerfil(selecionado, 'aba_categoria')}
+                    localizacaoUsuario={localizacaoUsuario}
+                    agora={agora}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="como-funciona">
+              <div className="bloco-cabecalho">
+                <div>
+                  <span className="sobretitulo">COMO FUNCIONA</span>
+                  <h2>Simples, do jeito da cidade</h2>
+                </div>
+              </div>
+              <div className="como-funciona-passos">
+                <article>
+                  <span className="passo-icone"><Search size={22} /></span>
+                  <strong>1. Busque</strong>
+                  <p>Digite o nome, o serviço ou o bairro. A busca acha mesmo sem espaço e sem acento.</p>
+                </article>
+                <article>
+                  <span className="passo-icone"><MapPinned size={22} /></span>
+                  <strong>2. Ache perto</strong>
+                  <p>Veja endereço, distância e quem está aberto agora, direto no card.</p>
+                </article>
+                <article>
+                  <span className="passo-icone"><MessageCircle size={22} /></span>
+                  <strong>3. Fale no WhatsApp</strong>
+                  <p>Um toque e você conversa com o dono, sem intermediário e sem comissão.</p>
+                </article>
+              </div>
+              <figure className="depoimento-home">
+                <blockquote>
+                  Duas clientes novas encontraram a Mi Glow Nails pelo
+                  PertoDaqui, contaram para a dona, e ela contou para a gente.
+                </blockquote>
+                <figcaption>
+                  <BadgeCheck size={16} /> Mi Glow Nails — perfil confirmado
+                  pelo dono, em Russas
+                </figcaption>
+              </figure>
             </div>
 
             {localizacaoUsuario && pertoDestaque.length > 0 && (
