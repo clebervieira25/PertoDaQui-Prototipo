@@ -178,8 +178,40 @@ const estabelecimentosVarredura = [...espetinhosChurrascarias, ...alimentacaoVar
   perfilConfirmado: false,
 }))
 
+// Cadastro pelo formulário/WhatsApp em 28/12/2026, confirmado
+// pelo próprio dono (Fabilio Oliveira). Ele informou a rua no
+// campo bairro; bairro e horário não foram informados.
+const motoTaxiCorridaParticular = {
+  id: 'moto-taxi-corrida-particular-fabilio',
+  nome: 'Moto Táxi Corrida Particular',
+  categoria: 'Serviços',
+  subcategoria: 'Transporte e mototáxi',
+  descricao: 'Corrida particular de moto táxi com Fabilio Oliveira.',
+  bairro: '',
+  local: 'Russas, CE',
+  endereco: 'Rua Sargento Paulo Célio Santiago Félix, 128 - Russas - CE',
+  horario: '',
+  telefone: '5588993309258',
+  latitude: null,
+  longitude: null,
+  instagram: '',
+  site: '',
+  facebook: '',
+  tiktok: '',
+  nota: '',
+  destaque: '',
+  imagem: `${import.meta.env.BASE_URL}images/moto-taxi-corrida-particular.svg`,
+  imagemId: null,
+  galeria: [`${import.meta.env.BASE_URL}images/moto-taxi-corrida-particular.svg`],
+  galeriaIds: [],
+  fonte: 'Cadastro PertoDaqui pelo WhatsApp em 28/12/2026',
+  novo: true,
+  perfilConfirmado: true,
+}
+
 const estabelecimentosBase = [
   miGlowNails,
+  motoTaxiCorridaParticular,
   ...estabelecimentosVarredura,
   ...estabelecimentosImportados,
 ]
