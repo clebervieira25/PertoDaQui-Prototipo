@@ -1672,9 +1672,10 @@ function App() {
               <span className="card-categoria">DIVULGUE SEU NEGÓCIO</span>
               <h2>Adicionar meu negócio</h2>
               <p>
-                Só 5 informações rapidinhas: ao enviar, abre o WhatsApp
-                com seus dados prontos. O resto a gente completa na
-                conversa.
+                Preencha os dados abaixo para cadastrar seu negócio no
+                PertoDaqui. Ao enviar, você será direcionado ao nosso
+                WhatsApp para concluir o cadastro e completar as
+                informações do seu perfil.
               </p>
               <form className="formulario-estabelecimento" onSubmit={enviarSolicitacao} noValidate>
                 <label>Nome do negócio
