@@ -31,12 +31,14 @@ import {
   Clock,
   BadgeCheck,
   Flag,
+  CalendarDays,
 } from 'lucide-react'
 import './App.css'
 import comerciosImportados from './data/comerciosImportados.json'
 import espetinhosChurrascarias from './data/espetinhosChurrascarias.json'
 import alimentacaoVarredura from './data/alimentacaoVarredura.json'
 import varreduraGeral from './data/varreduraGeral.json'
+import agendaCultural from './data/agendaCultural.json'
 import { buscarImagem } from './imageStorage'
 import {
   coordenadasValidas,
@@ -492,6 +494,93 @@ function ControlePertoDeMim({
         </p>
       )}
     </div>
+  )
+}
+
+// Agenda cultural de Russas (pedido do Cleber em 27/12/2026,
+// inspirado no Projeto Conheça). Eventos reais com fonte em
+// src/data/agendaCultural.json; inclusão manual pelo WhatsApp,
+// igual ao cadastro de comércio. Evento que já passou some da
+// lista; evento anual rola para o ano seguinte.
+function eventosDaAgenda(hoje = new Date()) {
+  const inicioHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
+  return agendaCultural
+    .map((evento) => {
+      let inicio = new Date(`${evento.dataInicio}T00:00:00`)
+      let fim = new Date(`${evento.dataFim}T23:59:59`)
+      if (evento.anual) {
+        while (fim < inicioHoje) {
+          inicio = new Date(inicio.getFullYear() + 1, inicio.getMonth(), inicio.getDate())
+          fim = new Date(fim.getFullYear() + 1, fim.getMonth(), fim.getDate(), 23, 59, 59)
+        }
+      }
+      return { ...evento, inicio, fim }
+    })
+    .filter((evento) => evento.fim >= inicioHoje)
+    .sort((a, b) => a.inicio - b.inicio)
+}
+
+const MESES_AGENDA = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ']
+
+function SecaoAgendaCultural() {
+  const eventos = eventosDaAgenda()
+  const linkDivulgar = montarLinkWhatsApp(
+    WHATSAPP_PERTO_DAQUI,
+    [
+      'Olá! Quero divulgar meu evento na Agenda cultural do PertoDaqui.',
+      '',
+      'Nome do evento: ',
+      'Data: ',
+      'Local: ',
+      'Descrição: ',
+    ].join('\n'),
+  )
+  return (
+    <section className="agenda-cultural" id="agenda">
+      <div className="agenda-cabecalho">
+        <div>
+          <span className="sobretitulo">AGENDA CULTURAL DE RUSSAS</span>
+          <h2>O que acontece na cidade</h2>
+          <p>
+            Festa, feira, show, corrida e celebração: os próximos eventos
+            de Russas num lugar só.
+          </p>
+        </div>
+        <a
+          className="agenda-divulgar"
+          href={linkDivulgar}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <CalendarDays size={17} /> Divulgar meu evento
+        </a>
+      </div>
+      <div className="agenda-lista">
+        {eventos.map((evento) => (
+          <article className="agenda-card" key={evento.id}>
+            <div className="agenda-data" aria-hidden="true">
+              <strong>{evento.inicio.getDate()}</strong>
+              <span>{MESES_AGENDA[evento.inicio.getMonth()]}</span>
+            </div>
+            <div className="agenda-info">
+              <h3>{evento.titulo}</h3>
+              <p className="agenda-quando">
+                <Clock size={14} /> {evento.periodoTexto}
+                {evento.hora ? ` • ${evento.hora}` : ''}
+              </p>
+              <p className="agenda-onde">
+                <MapPin size={14} /> {evento.local}
+              </p>
+              <p className="agenda-descricao">{evento.descricao}</p>
+              {evento.preco && <p className="agenda-preco">{evento.preco}</p>}
+              {evento.fonte && (
+                <p className="agenda-fonte">Fonte: {evento.fonte}</p>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -1104,6 +1193,7 @@ function App() {
         >
           <a className="nav-ativo" href="#inicio" onClick={voltarAoTopo}>Início</a>
           <a href="#explorar" onClick={() => setMenuAberto(false)}>Explorar</a>
+          <a href="#agenda" onClick={() => setMenuAberto(false)}>Agenda</a>
           <a href="#sobre" onClick={() => setMenuAberto(false)}>Sobre nós</a>
           <button type="button" className="nav-divulgar" onClick={abrirSolicitacao}>
             <Store size={16} /> Divulgar meu negócio
@@ -1607,6 +1697,8 @@ function App() {
             </div>
           )}
         </section>
+
+        <SecaoAgendaCultural />
 
         <section className="sobre" id="sobre">
           <div className="sobre-texto">
