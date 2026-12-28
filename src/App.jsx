@@ -1537,7 +1537,7 @@ function App() {
             <h1>
               Sua cidade tem
               <br />
-              muito mais <span>perto.</span>
+              muito mais <span>perto daqui.</span>
             </h1>
 
             <p className="hero-descricao">
