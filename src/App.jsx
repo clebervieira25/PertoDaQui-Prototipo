@@ -230,33 +230,19 @@ function ajustarEstabelecimentoSalvo(item) {
   }
 }
 
-const anuncios = [
-  {
-    // Arte real da Mi Glow Nails (2272×200), primeiro anúncio.
-    id: 'mi-glow-nails',
-    titulo: 'Mi Glow Nails — Seu brilho, nosso cuidado!',
-    descricao: 'Unhas bem cuidadas, com higiene e segurança em todo atendimento.',
-    imagem: `${import.meta.env.BASE_URL}images/mi-glow-nails-banner.svg`,
-  },
-  {
-    id: 1,
-    titulo: 'Seu negócio merece ser encontrado',
-    descricao: 'Divulgue sua empresa e fique mais perto de quem procura seus serviços.',
-    imagem: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1920',
-  },
-  {
-    id: 2,
-    titulo: 'Descubra novos sabores na cidade',
-    descricao: 'Conheça lugares especiais e encontre novas experiências perto de você.',
-    imagem: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1920',
-  },
-  {
-    id: 3,
-    titulo: 'Valorize os negócios locais',
-    descricao: 'Encontre lojas, profissionais e serviços que fazem parte da sua região.',
-    imagem: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1920',
-  },
-]
+// Vitrines de anúncio (banner do topo e hero): por enquanto, sem
+// anunciante pago, intercala um estabelecimento já existente no
+// PertoDaqui e o anúncio "Anuncie aqui seu estabelecimento e tenha
+// mais visibilidade" (pedido do Cleber em 28/12/2026). Nada de
+// imagem ilustrativa de banco de imagens.
+const slideAnuncieAqui = { tipo: 'anuncie-aqui', id: 'anuncie-aqui' }
+
+function intercalarComAnuncieAqui(estabelecimentos) {
+  return estabelecimentos.flatMap((item) => [
+    { tipo: 'estabelecimento', id: `estabelecimento-${item.id}`, item },
+    slideAnuncieAqui,
+  ])
+}
 
 // Sem foto real, o card usa placeholder tipográfico (iniciais +
 // categoria), nunca imagem ilustrativa de outro lugar: regra do
@@ -732,6 +718,8 @@ function App() {
   const [imagensCarregadas, setImagensCarregadas] = useState({})
   const [indiceVitrine, setIndiceVitrine] = useState(0)
   const [indiceAnuncio, setIndiceAnuncio] = useState(0)
+  const [vitrinePausada, setVitrinePausada] = useState(false)
+  const [anuncioPausado, setAnuncioPausado] = useState(false)
   // Localização da pessoa ("Perto de mim"): fica só na memória da página,
   // nunca é salva no navegador.
   const [localizacaoUsuario, setLocalizacaoUsuario] = useState(null)
@@ -775,13 +763,6 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  useEffect(() => {
-    const intervalo = setInterval(() => {
-      setIndiceAnuncio((atual) => (atual + 1) % anuncios.length)
-    }, 5000)
-
-    return () => clearInterval(intervalo)
-  }, [])
 
   useEffect(() => {
     try {
@@ -1185,20 +1166,47 @@ function App() {
     return [...miGlow, ...novosComFoto]
   }, [listaEstabelecimentos, imagensCarregadas])
 
-  const estabelecimentoVitrine =
-    estabelecimentosVitrine.length > 0
-      ? estabelecimentosVitrine[indiceVitrine % estabelecimentosVitrine.length]
+  // Intercala estabelecimento existente e "Anuncie aqui" nas duas
+  // vitrines: estabelecimento, anúncio, estabelecimento, anúncio...
+  const slidesVitrine = useMemo(
+    () => intercalarComAnuncieAqui(estabelecimentosVitrine),
+    [estabelecimentosVitrine],
+  )
+  const slidesAnuncio = slidesVitrine
+  const slideVitrineAtual =
+    slidesVitrine.length > 0
+      ? slidesVitrine[indiceVitrine % slidesVitrine.length]
       : null
+  const slideAnuncioAtual =
+    slidesAnuncio.length > 0
+      ? slidesAnuncio[indiceAnuncio % slidesAnuncio.length]
+      : null
+  const estabelecimentoVitrine =
+    slideVitrineAtual?.tipo === 'estabelecimento' ? slideVitrineAtual.item : null
+  const linkAnunciar = montarLinkWhatsApp(
+    WHATSAPP_PERTO_DAQUI,
+    'Olá! Quero anunciar meu estabelecimento no PertoDaqui e ter mais visibilidade. Pode me passar as informações?',
+  )
+
+  // Alternância automática confortável (6s), pausada em hover,
+  // foco ou toque e desligada para quem prefere menos movimento.
+  useEffect(() => {
+    if (slidesVitrine.length < 2 || vitrinePausada) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const intervalo = setInterval(() => {
+      setIndiceVitrine((atual) => (atual + 1) % slidesVitrine.length)
+    }, 6000)
+    return () => clearInterval(intervalo)
+  }, [slidesVitrine.length, vitrinePausada])
 
   useEffect(() => {
-    if (estabelecimentosVitrine.length < 2) return
-
+    if (slidesAnuncio.length < 2 || anuncioPausado) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const intervalo = setInterval(() => {
-      setIndiceVitrine((atual) => (atual + 1) % estabelecimentosVitrine.length)
-    }, 5000)
-
+      setIndiceAnuncio((atual) => (atual + 1) % slidesAnuncio.length)
+    }, 6000)
     return () => clearInterval(intervalo)
-  }, [estabelecimentosVitrine.length])
+  }, [slidesAnuncio.length, anuncioPausado])
   function alternarFavorito(id) {
     setFavoritos((atuais) =>
       atuais.includes(id)
@@ -1283,17 +1291,58 @@ function App() {
         </div>
       </header>
 
-      <section className="anuncios-destaque" aria-label="Anúncios demonstrativos">
+      <section
+        className="anuncios-destaque"
+        aria-label="Vitrine de anúncios"
+        onMouseEnter={() => setAnuncioPausado(true)}
+        onMouseLeave={() => setAnuncioPausado(false)}
+        onFocus={() => setAnuncioPausado(true)}
+        onBlur={() => setAnuncioPausado(false)}
+        onTouchStart={() => setAnuncioPausado(true)}
+      >
         <div className="anuncios-container">
-          <div className="anuncio-imagem">
-            <img
-              src={anuncios[indiceAnuncio].imagem}
-              alt={anuncios[indiceAnuncio].titulo}
-              width="1136"
-              height="100"
-              decoding="async"
-            />
-          </div>
+          {slideAnuncioAtual?.tipo === 'anuncie-aqui' ? (
+            <a
+              className="anuncio-slide anuncio-anuncie"
+              href={linkAnunciar}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Anuncie aqui seu estabelecimento e tenha mais visibilidade. Falar no WhatsApp"
+            >
+              <span className="anuncio-anuncie-texto">
+                <strong>Anuncie aqui seu estabelecimento</strong>
+                <span>e tenha mais visibilidade no PertoDaqui</span>
+              </span>
+              <span className="anuncio-anuncie-cta">
+                <MessageCircle size={17} /> Falar no WhatsApp
+              </span>
+            </a>
+          ) : slideAnuncioAtual?.item ? (
+            <button
+              type="button"
+              className="anuncio-slide anuncio-estabelecimento"
+              onClick={() => abrirPerfil(slideAnuncioAtual.item, 'vitrine-banner')}
+              aria-label={`Ver perfil de ${slideAnuncioAtual.item.nome}`}
+            >
+              <img
+                src={
+                  String(slideAnuncioAtual.item.id) === miGlowNails.id
+                    ? `${import.meta.env.BASE_URL}images/mi-glow-nails-banner.svg`
+                    : slideAnuncioAtual.item.imagemSrc
+                }
+                alt={slideAnuncioAtual.item.nome}
+                decoding="async"
+              />
+              <span className="anuncio-estabelecimento-texto">
+                <strong>{slideAnuncioAtual.item.nome}</strong>
+                <span>
+                  {slideAnuncioAtual.item.subcategoria || slideAnuncioAtual.item.categoria}
+                  {' · '}Russas, CE
+                </span>
+              </span>
+              <span className="anuncio-ver-perfil">Ver perfil</span>
+            </button>
+          ) : null}
         </div>
 
         <div className="anuncio-controles">
@@ -1301,27 +1350,25 @@ function App() {
             type="button"
             className="anuncio-seta"
             aria-label="Anúncio anterior"
-            onClick={() => setIndiceAnuncio((atual) => (atual - 1 + anuncios.length) % anuncios.length)}
+            onClick={() => setIndiceAnuncio((atual) => (atual - 1 + slidesAnuncio.length) % slidesAnuncio.length)}
           >
             ‹
           </button>
-
-          {anuncios.map((anuncio, indice) => (
+          {slidesAnuncio.map((slide, indice) => (
             <button
-              key={anuncio.id}
+              key={`${slide.id}-${indice}`}
               type="button"
-              className={`anuncio-indicador ${indice === indiceAnuncio ? 'ativo' : ''}`}
-              aria-label={`Mostrar anúncio ${indice + 1}`}
-              aria-current={indice === indiceAnuncio ? 'true' : undefined}
+              className={`anuncio-indicador ${indice === indiceAnuncio % slidesAnuncio.length ? 'ativo' : ''}`}
+              aria-label={slide.tipo === 'anuncie-aqui' ? 'Mostrar anúncio Anuncie aqui' : `Mostrar ${slide.item.nome}`}
+              aria-current={indice === indiceAnuncio % slidesAnuncio.length ? 'true' : undefined}
               onClick={() => setIndiceAnuncio(indice)}
             />
           ))}
-
           <button
             type="button"
             className="anuncio-seta"
             aria-label="Próximo anúncio"
-            onClick={() => setIndiceAnuncio((atual) => (atual + 1) % anuncios.length)}
+            onClick={() => setIndiceAnuncio((atual) => (atual + 1) % slidesAnuncio.length)}
           >
             ›
           </button>
@@ -1386,70 +1433,96 @@ function App() {
             />
           </div>
 
-          <div className="hero-visual">
-            <button
-              type="button"
-              className="hero-vitrine-imagem"
-              onClick={() => estabelecimentoVitrine && abrirPerfil(estabelecimentoVitrine, 'vitrine')}
-              aria-label={estabelecimentoVitrine ? `Ver perfil de ${estabelecimentoVitrine.nome}` : "Conheça os estabelecimentos da sua cidade"}
-            >
-              <img
-                src={estabelecimentoVitrine?.imagemSrc || imagemDestaqueMiGlow}
-                alt={estabelecimentoVitrine ? estabelecimentoVitrine.nome : "Ambiente de estabelecimento local"}
-                width="1600"
-                height="1200"
-                decoding="async"
-              />
-            </button>
+          <div
+            className="hero-visual"
+            onMouseEnter={() => setVitrinePausada(true)}
+            onMouseLeave={() => setVitrinePausada(false)}
+            onFocus={() => setVitrinePausada(true)}
+            onBlur={() => setVitrinePausada(false)}
+            onTouchStart={() => setVitrinePausada(true)}
+          >
+            {slideVitrineAtual?.tipo === 'anuncie-aqui' ? (
+              <a
+                className="hero-vitrine-anuncie"
+                href={linkAnunciar}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Anuncie aqui seu estabelecimento e tenha mais visibilidade. Falar no WhatsApp"
+              >
+                <span className="hero-vitrine-anuncie-selo">
+                  <Sparkles size={15} /> Vitrine PertoDaqui
+                </span>
+                <strong>Anuncie aqui seu estabelecimento</strong>
+                <span>e tenha mais visibilidade para quem procura em Russas</span>
+                <span className="hero-vitrine-anuncie-cta">
+                  <MessageCircle size={18} /> Falar no WhatsApp
+                </span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                className="hero-vitrine-imagem"
+                onClick={() => estabelecimentoVitrine && abrirPerfil(estabelecimentoVitrine, 'vitrine')}
+                aria-label={estabelecimentoVitrine ? `Ver perfil de ${estabelecimentoVitrine.nome}` : "Conheça os estabelecimentos da sua cidade"}
+              >
+                <img
+                  src={estabelecimentoVitrine?.imagemSrc || imagemDestaqueMiGlow}
+                  alt={estabelecimentoVitrine ? estabelecimentoVitrine.nome : "Ambiente de estabelecimento local"}
+                  width="1600"
+                  height="1200"
+                  decoding="async"
+                />
+              </button>
+            )}
 
-            {/* Na arte da Mi Glow o nome já vem na imagem; o cartão
-                flutuante só cobriria o "Agende seu horário" dela. */}
-            {String(estabelecimentoVitrine?.id) !== miGlowNails.id && (
+            {estabelecimentoVitrine && String(estabelecimentoVitrine.id) !== miGlowNails.id && (
               <div className="cartao-flutuante">
                 <span className="flutuante-icone"><MapPinned size={20} /></span>
                 <div>
-                  <strong>{estabelecimentoVitrine?.nome || "Explore sua cidade"}</strong>
-                  <span>{estabelecimentoVitrine?.categoria || "Boas descobertas começam perto."}</span>
+                  <strong>{estabelecimentoVitrine.nome}</strong>
+                  <span>{estabelecimentoVitrine.subcategoria || estabelecimentoVitrine.categoria}</span>
                 </div>
                 <ArrowUpRight size={20} />
               </div>
             )}
 
-            <div className="hero-selo">
-              <Sparkles size={15} />{' '}
-              {estabelecimentoVitrine?.perfilConfirmado
-                ? 'Perfil confirmado pelo dono'
-                : estabelecimentoVitrine?.novo
-                  ? 'Novo no PertoDaqui'
-                  : 'Negócio local de Russas'}
-            </div>
+            {estabelecimentoVitrine && (
+              <div className="hero-selo">
+                <Sparkles size={15} />{' '}
+                {estabelecimentoVitrine.perfilConfirmado
+                  ? 'Perfil confirmado pelo dono'
+                  : estabelecimentoVitrine.novo
+                    ? 'Novo no PertoDaqui'
+                    : 'Negócio local de Russas'}
+              </div>
+            )}
 
-            {estabelecimentosVitrine.length > 1 && (
+            {slidesVitrine.length > 1 && (
               <>
                 <button
                   type="button"
                   className="vitrine-seta vitrine-anterior"
-                  onClick={() => setIndiceVitrine((atual) => (atual - 1 + estabelecimentosVitrine.length) % estabelecimentosVitrine.length)}
-                  aria-label="Estabelecimento anterior"
+                  onClick={() => setIndiceVitrine((atual) => (atual - 1 + slidesVitrine.length) % slidesVitrine.length)}
+                  aria-label="Item anterior da vitrine"
                 >
                   ‹
                 </button>
                 <button
                   type="button"
                   className="vitrine-seta vitrine-proximo"
-                  onClick={() => setIndiceVitrine((atual) => (atual + 1) % estabelecimentosVitrine.length)}
-                  aria-label="Próximo estabelecimento"
+                  onClick={() => setIndiceVitrine((atual) => (atual + 1) % slidesVitrine.length)}
+                  aria-label="Próximo item da vitrine"
                 >
                   ›
                 </button>
                 <div className="vitrine-indicadores">
-                  {estabelecimentosVitrine.map((item, indice) => (
+                  {slidesVitrine.map((slide, indice) => (
                     <button
-                      key={item.id}
+                      key={`${slide.id}-${indice}`}
                       type="button"
-                      className={indice === indiceVitrine ? "vitrine-indicador ativo" : "vitrine-indicador"}
+                      className={indice === indiceVitrine % slidesVitrine.length ? "vitrine-indicador ativo" : "vitrine-indicador"}
                       onClick={() => setIndiceVitrine(indice)}
-                      aria-label={`Mostrar ${item.nome}`}
+                      aria-label={slide.tipo === 'anuncie-aqui' ? 'Mostrar anúncio Anuncie aqui' : `Mostrar ${slide.item.nome}`}
                     />
                   ))}
                 </div>
