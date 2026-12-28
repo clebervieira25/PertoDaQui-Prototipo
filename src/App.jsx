@@ -173,9 +173,10 @@ const estabelecimentosVarredura = [...espetinhosChurrascarias, ...alimentacaoVar
   galeriaIds: [],
   tiktok: '',
   // Entraram nas varreduras de 27/12/2026: alimenta o bloco
-  // "Novos no PertoDaqui". Varredura não é confirmação do dono.
+  // "Novos no PertoDaqui". Varredura não é confirmação do dono;
+  // confirmado só quando o dono responde e completa os dados.
   novo: true,
-  perfilConfirmado: false,
+  perfilConfirmado: item.perfilConfirmado ?? false,
 }))
 
 // Cadastro pelo formulário/WhatsApp em 28/12/2026, confirmado

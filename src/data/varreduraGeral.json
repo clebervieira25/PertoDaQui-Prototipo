@@ -232,11 +232,11 @@
     "nome": "Lótus Boutique",
     "categoria": "Comércio",
     "subcategoria": "Loja de roupas",
-    "descricao": "",
+    "descricao": "Moda feminina e masculina, tendências e acessórios. Aceita cartões, Pix e QR code.",
     "bairro": "",
     "local": "Russas, CE",
     "endereco": "Avenida Gonçalves, 142 - Russas - CE",
-    "horario": "",
+    "horario": "Segunda a sábado, 8h às 20h",
     "telefone": "5588992044317",
     "site": "",
     "instagram": "https://www.instagram.com/lotusboutiquerussas",
@@ -244,7 +244,8 @@
     "latitude": null,
     "longitude": null,
     "imagem": "lotus-boutique.svg",
-    "fonte": "Varredura PertoDaqui 27/12/2026 (Google/Instagram/Facebook)"
+    "fonte": "Confirmado pela dona no Direct em 28/12/2026",
+    "perfilConfirmado": true
   },
   {
     "id": "silvana-grifes-estilo",
