@@ -1525,7 +1525,7 @@ function App() {
         <section
           className="hero hero-noite"
           style={{
-            backgroundImage: `linear-gradient(100deg, rgba(7, 38, 30, .92) 30%, rgba(7, 38, 30, .55) 65%, rgba(7, 38, 30, .35)), url(${import.meta.env.BASE_URL}images/russas-noite.svg)`,
+            backgroundImage: `linear-gradient(100deg, rgba(7, 38, 30, .92) 30%, rgba(7, 38, 30, .55) 65%, rgba(7, 38, 30, .48)), url(${import.meta.env.BASE_URL}images/russas-noite.svg)`,
           }}
         >
           <div className="hero-conteudo">

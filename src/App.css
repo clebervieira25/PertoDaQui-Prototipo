@@ -17,7 +17,7 @@
   --verde-claro: #eaf3ef;
   --amarelo: #f2bd55;
   --texto: #202d2a;
-  --cinza: #75817d;
+  --cinza: #55645e;
   --borda: #e9eeeb;
 }
 
@@ -102,7 +102,7 @@ a {
 }
 
 .navegacao a {
-  color: #687570;
+  color: #55645e;
   font-size: 14px;
   font-weight: 600;
   position: relative;
@@ -233,7 +233,7 @@ a {
   align-items: center;
   gap: 12px;
   padding: 8px 9px 8px 17px;
-  color: #84918c;
+  color: #55645e;
 }
 
 .busca-principal input {
@@ -247,7 +247,7 @@ a {
 }
 
 .busca-principal input::placeholder {
-  color: #a0aaa5;
+  color: #66766f;
 }
 
 .busca-principal button {
@@ -270,7 +270,7 @@ a {
   align-items: center;
   gap: 7px;
   margin-top: 20px;
-  color: #87918d;
+  color: #55645e;
   font-size: 12px;
 }
 
@@ -608,7 +608,7 @@ a {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #829089;
+  color: #55645e;
   font-size: 11px;
 }
 
@@ -1988,7 +1988,7 @@ a.modal-whatsapp:hover {
 }
 
 .ajuda-filtro-raio {
-  color: #829089;
+  color: #55645e;
   font-size: 11px;
   line-height: 1.45;
 }
@@ -2027,7 +2027,7 @@ a.modal-whatsapp:hover {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #829089;
+  color: #55645e;
   font-size: 11px;
   font-weight: 600;
 }
