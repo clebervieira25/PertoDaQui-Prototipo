@@ -51,8 +51,6 @@ import {
   passaFiltroAbertoAgora,
 } from './busca.js'
 import {
-  cepValido,
-  formatarCep,
   montarLinkConfianca,
   montarLinkPerfil,
   montarLinkSolicitacao,
@@ -542,17 +540,7 @@ function App() {
     })
   const [solicitacaoAberta, setSolicitacaoAberta] = useState(false)
   const [avisoSolicitacao, setAvisoSolicitacao] = useState('')
-  const [cepSolicitacao, setCepSolicitacao] = useState('')
-  // Categoria/subcategoria do formulário: a subcategoria depende da
-  // categoria escolhida e reseta quando a categoria muda.
   const [categoriaSolicitacao, setCategoriaSolicitacao] = useState('')
-  const [subcategoriaSolicitacao, setSubcategoriaSolicitacao] = useState('')
-  // Imagem principal/logo escolhida no formulário "Divulgar meu
-  // negócio": serve só de prévia aqui; o wa.me não anexa arquivo,
-  // então o comerciante anexa a imagem na conversa do WhatsApp.
-  const [imagemSolicitacao, setImagemSolicitacao] = useState(null)
-  const [dimensoesImagemSolicitacao, setDimensoesImagemSolicitacao] =
-    useState(null)
   const [avisoCompartilhar, setAvisoCompartilhar] = useState('')
   const [imagensCarregadas, setImagensCarregadas] = useState({})
   const [indiceVitrine, setIndiceVitrine] = useState(0)
@@ -623,28 +611,6 @@ function App() {
   useEffect(() => {
     localStorage.setItem('pertodaqui-favoritos', JSON.stringify(favoritos))
   }, [favoritos])
-
-  const previaImagemSolicitacao = useMemo(
-    () =>
-      imagemSolicitacao ? URL.createObjectURL(imagemSolicitacao) : null,
-    [imagemSolicitacao],
-  )
-  useEffect(() => {
-    return () => {
-      if (previaImagemSolicitacao)
-        URL.revokeObjectURL(previaImagemSolicitacao)
-    }
-  }, [previaImagemSolicitacao])
-
-  const imagemForaDaProporcao =
-    dimensoesImagemSolicitacao &&
-    Math.abs(
-      dimensoesImagemSolicitacao.largura /
-        dimensoesImagemSolicitacao.altura -
-        4 / 3,
-    ) /
-      (4 / 3) >
-      0.02
 
   // Fecha os modais com a tecla Escape.
   useEffect(() => {
@@ -967,73 +933,22 @@ function App() {
   function fecharSolicitacao() {
     setSolicitacaoAberta(false)
     setAvisoSolicitacao('')
-    setCepSolicitacao('')
     setCategoriaSolicitacao('')
-    setSubcategoriaSolicitacao('')
-    setImagemSolicitacao(null)
-    setDimensoesImagemSolicitacao(null)
-  }
-
-  function escolherImagemSolicitacao(event) {
-    const arquivo = event.target.files?.[0] ?? null
-    setDimensoesImagemSolicitacao(null)
-    if (!arquivo) {
-      setImagemSolicitacao(null)
-      return
-    }
-    const limiteMb = 10
-    const formatosAceitos = ['image/jpeg', 'image/png', 'image/webp']
-    if (!formatosAceitos.includes(arquivo.type)) {
-      event.target.value = ''
-      setImagemSolicitacao(null)
-      setAvisoSolicitacao(
-        'A imagem principal precisa estar em JPG, PNG ou WebP. Escolha outra imagem, por favor.',
-      )
-      return
-    }
-    if (arquivo.size > limiteMb * 1024 * 1024) {
-      event.target.value = ''
-      setImagemSolicitacao(null)
-      setAvisoSolicitacao(
-        `Essa imagem é muito grande (mais de ${limiteMb} MB). Escolha uma imagem menor, por favor.`,
-      )
-      return
-    }
-    setAvisoSolicitacao('')
-    setImagemSolicitacao(arquivo)
   }
 
   function enviarSolicitacao(event) {
     event.preventDefault()
     const dados = new FormData(event.currentTarget)
     const campos = Object.fromEntries(
-      [
-        'nome',
-        'categoria',
-        'subcategoria',
-        'rua',
-        'numero',
-        'complemento',
-        'bairro',
-        'cep',
-        'whatsapp',
-        'instagram',
-        'horario',
-      ].map((nome) => [nome, String(dados.get(nome) ?? '').trim()]),
+      ['nome', 'categoria', 'bairro', 'ruaNumero', 'whatsapp'].map(
+        (nome) => [nome, String(dados.get(nome) ?? '').trim()],
+      ),
     )
-    // Validação amigável: avisa o que falta sem fechar o formulário
-    // nem apagar o que já foi preenchido.
     const obrigatorios = [
       ['nome', 'o nome do negócio'],
       ['categoria', 'a categoria'],
-      // Subcategoria é obrigatória quando a categoria tem subcategorias.
-      ...((subcategoriasPorCategoria[campos.categoria] ?? []).length
-        ? [['subcategoria', 'a subcategoria']]
-        : []),
-      ['rua', 'a rua do endereço'],
-      ['numero', 'o número do endereço (ou S/N, se não tiver número)'],
       ['bairro', 'o bairro'],
-      ['cep', 'o CEP'],
+      ['ruaNumero', 'a rua com o número'],
       ['whatsapp', 'o WhatsApp do negócio'],
     ]
     const faltando = obrigatorios.find(([nome]) => !campos[nome])
@@ -1043,18 +958,9 @@ function App() {
       )
       return
     }
-    if (!cepValido(campos.cep)) {
-      setAvisoSolicitacao(
-        'O CEP precisa ter 8 dígitos, no formato 00000-000. Confira o CEP e tente de novo, por favor.',
-      )
-      return
-    }
     setAvisoSolicitacao('')
     window.open(
-      montarLinkSolicitacao(
-        { ...campos, temImagem: Boolean(imagemSolicitacao) },
-        WHATSAPP_PERTO_DAQUI,
-      ),
+      montarLinkSolicitacao(campos, WHATSAPP_PERTO_DAQUI),
       '_blank',
       'noopener,noreferrer',
     )
@@ -1741,10 +1647,9 @@ function App() {
               <span className="card-categoria">DIVULGUE SEU NEGÓCIO</span>
               <h2>Adicionar meu negócio</h2>
               <p>
-                Preencha rapidinho: ao enviar, abre o WhatsApp com seus dados
-                e o endereço completo prontos. Depois é só anexar a imagem
-                principal/logo do negócio na conversa. Seu perfil é
-                publicado para todos verem.
+                Só 5 informações rapidinhas: ao enviar, abre o WhatsApp
+                com seus dados prontos. O resto a gente completa na
+                conversa.
               </p>
               <form className="formulario-estabelecimento" onSubmit={enviarSolicitacao} noValidate>
                 <label>Nome do negócio
@@ -1755,10 +1660,7 @@ function App() {
                     name="categoria"
                     required
                     value={categoriaSolicitacao}
-                    onChange={(event) => {
-                      setCategoriaSolicitacao(event.target.value)
-                      setSubcategoriaSolicitacao('')
-                    }}
+                    onChange={(event) => setCategoriaSolicitacao(event.target.value)}
                   >
                     <option value="">Selecione uma categoria</option>
                     {categorias.filter((categoria) => categoria.nome !== 'Todos').map((categoria) => (
@@ -1766,155 +1668,14 @@ function App() {
                     ))}
                   </select>
                 </label>
-                <label>Subcategoria
-                  <select
-                    name="subcategoria"
-                    required={Boolean(
-                      (subcategoriasPorCategoria[categoriaSolicitacao] ?? []).length,
-                    )}
-                    value={subcategoriaSolicitacao}
-                    disabled={!categoriaSolicitacao}
-                    onChange={(event) =>
-                      setSubcategoriaSolicitacao(event.target.value)
-                    }
-                  >
-                    <option value="">
-                      {categoriaSolicitacao
-                        ? 'Selecione uma subcategoria'
-                        : 'Escolha a categoria primeiro'}
-                    </option>
-                    {(subcategoriasPorCategoria[categoriaSolicitacao] ?? []).map(
-                      (subcategoria) => (
-                        <option key={subcategoria} value={subcategoria}>
-                          {subcategoria}
-                        </option>
-                      ),
-                    )}
-                  </select>
+                <label>Bairro
+                  <input name="bairro" required maxLength="60" placeholder="Ex.: Centro" />
                 </label>
-                <label>Rua
-                  <input name="rua" required maxLength="100" placeholder="Ex.: Rua Coronel José Saboia" autoComplete="street-address" />
+                <label>Rua com número
+                  <input name="ruaNumero" required maxLength="120" placeholder="Ex.: Rua Coronel José Saboia, 123" autoComplete="street-address" />
                 </label>
-                <div className="formulario-linha formulario-linha-numero">
-                  <label>Número
-                    <input name="numero" required maxLength="20" placeholder="Ex.: 123 ou S/N" />
-                  </label>
-                  <label>Complemento (opcional)
-                    <input name="complemento" maxLength="80" placeholder="Ex.: Sala 2, em frente à praça" />
-                  </label>
-                </div>
-                <div className="formulario-linha">
-                  <label>Bairro
-                    <input name="bairro" required maxLength="60" placeholder="Ex.: Centro" />
-                  </label>
-                  <label>CEP
-                    <input
-                      name="cep"
-                      required
-                      inputMode="numeric"
-                      autoComplete="postal-code"
-                      maxLength="9"
-                      placeholder="00000-000"
-                      value={cepSolicitacao}
-                      onChange={(event) =>
-                        setCepSolicitacao(formatarCep(event.target.value))
-                      }
-                    />
-                  </label>
-                </div>
-                <p className="ajuda-campo">Cidade: Russas — CE</p>
                 <label>WhatsApp do negócio
                   <input name="whatsapp" required inputMode="tel" maxLength="20" placeholder="Ex.: (88) 99999-9999" />
-                </label>
-                <label>Instagram (opcional)
-                  <input name="instagram" maxLength="60" placeholder="Ex.: @meunegocio" />
-                </label>
-                <label>Horário de funcionamento (opcional)
-                  <input name="horario" maxLength="80" placeholder="Ex.: Seg a sáb, 8h às 18h" />
-                </label>
-                <label>Imagem principal / logo do negócio
-                  <span
-                    className="orientacoes-imagem-solicitacao"
-                    id="orientacoes-imagem-principal"
-                  >
-                    <strong>
-                      Tamanho recomendado: 1600 × 1200 px
-                    </strong>
-                    <span>
-                      Proporção 4:3 — imagem deitada, mais larga que alta.
-                      Formatos aceitos: JPG, PNG ou WebP, até 10 MB.
-                    </span>
-                    <span>
-                      Deixe o assunto principal, a logo e os textos
-                      importantes no centro e longe das bordas. Se a imagem
-                      estiver fora da proporção 4:3, as bordas serão cortadas
-                      para preencher o card e o perfil.
-                    </span>
-                    <span>
-                      Artes de destaque e banner são separadas e combinadas
-                      depois pelo WhatsApp: destaque em 1600 × 1200 px e
-                      banner em 2272 × 200 px.
-                    </span>
-                  </span>
-                  <input
-                    name="imagemPrincipal"
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    aria-describedby="orientacoes-imagem-principal ajuda-imagem-principal"
-                    onChange={escolherImagemSolicitacao}
-                  />
-                  <span className="ajuda-campo" id="ajuda-imagem-principal">
-                    Escolha a imagem para ver a prévia aqui. Ao enviar, o
-                    WhatsApp abre com seus dados: anexe essa mesma imagem na
-                    conversa, logo depois da mensagem.
-                  </span>
-                  {previaImagemSolicitacao && (
-                    <span className="previa-imagem-solicitacao">
-                      <span className="previa-imagem-solicitacao-titulo">
-                        Prévia no enquadramento do card (4:3)
-                      </span>
-                      <span className="previa-imagem-solicitacao-moldura">
-                        <img
-                          src={previaImagemSolicitacao}
-                          alt="Prévia da imagem principal/logo do negócio no enquadramento 4:3 do card"
-                          onLoad={(event) =>
-                            setDimensoesImagemSolicitacao({
-                              largura: event.currentTarget.naturalWidth,
-                              altura: event.currentTarget.naturalHeight,
-                            })
-                          }
-                          onError={() => {
-                            setDimensoesImagemSolicitacao(null)
-                            setAvisoSolicitacao(
-                              'Não foi possível abrir essa imagem. Escolha um arquivo JPG, PNG ou WebP válido, por favor.',
-                            )
-                          }}
-                        />
-                      </span>
-                      <span className="previa-imagem-solicitacao-detalhes">
-                        <span>{imagemSolicitacao?.name}</span>
-                        {dimensoesImagemSolicitacao && (
-                          <span>
-                            Tamanho da imagem escolhida:{' '}
-                            {dimensoesImagemSolicitacao.largura} ×{' '}
-                            {dimensoesImagemSolicitacao.altura} px
-                          </span>
-                        )}
-                      </span>
-                      {imagemForaDaProporcao && (
-                        <span
-                          className="aviso-proporcao-imagem"
-                          role="status"
-                        >
-                          Atenção: essa imagem não está na proporção 4:3,
-                          então as bordas serão cortadas, como mostra a
-                          prévia. Para não cortar nada importante, use uma
-                          imagem de 1600 × 1200 px. Você pode enviar mesmo
-                          assim, se estiver bom para você.
-                        </span>
-                      )}
-                    </span>
-                  )}
                 </label>
                 {avisoSolicitacao && (
                   <p className="aviso-formulario" role="alert">
