@@ -368,6 +368,19 @@ function descricaoExibida(item) {
     : `${tipo} em Russas.`
 }
 
+// Endereço completo para a prévia do card (pedido do Cleber em
+// 27/12/2026): rua com número, bairro quando houver e cidade.
+// Sem endereço cadastrado, mostra bairro/cidade como antes.
+function enderecoCompleto(item) {
+  const endereco = item.endereco?.trim()
+  if (!endereco) return item.bairro ? `${item.bairro}, Russas` : item.local
+  const bairro = item.bairro?.trim()
+  if (bairro && !endereco.toLowerCase().includes(bairro.toLowerCase())) {
+    return endereco.replace(/\s*-\s*Russas\s*-\s*CE$/i, ` - ${bairro}, Russas - CE`)
+  }
+  return endereco
+}
+
 function iniciaisDoNome(nome) {
   const palavras = String(nome ?? '')
     .replace(/[^\p{L}\p{N} ]/gu, ' ')
@@ -1547,7 +1560,7 @@ function App() {
                       }}
                     >
                       <MapPin size={15} />
-                      {item.bairro ? `${item.bairro}, Russas` : item.local}
+                      {enderecoCompleto(item)}
                     </a>
                     <button aria-label={`Ver ${item.nome}`} onClick={() => abrirPerfil(item, 'card')}><ArrowUpRight size={19} /></button>
                   </div>
