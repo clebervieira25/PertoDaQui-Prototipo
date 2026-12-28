@@ -502,9 +502,11 @@ function CardEstabelecimento({
   const distancia = localizacaoUsuario
     ? distanciaKm(localizacaoUsuario, item)
     : null
-  const linkWhatsApp = item.telefone
-    ? `https://wa.me/${item.telefone.replace(/\D/g, '')}?text=${encodeURIComponent(`Olá! Encontrei ${item.nome} no PertoDaqui e gostaria de mais informações.`)}`
-    : null
+  const linkWhatsApp =
+    montarLinkWhatsApp(
+      item.telefone,
+      `Olá! Encontrei ${item.nome} no PertoDaqui e gostaria de mais informações.`,
+    ) || null
   return (
     <article className="card-estabelecimento">
       <div className="card-foto">
@@ -2423,7 +2425,7 @@ function App() {
                 </button>
                 <a
                   className="botao-compartilhar botao-compartilhar-whatsapp"
-                  href={`https://wa.me/?text=${encodeURIComponent(`Olha o ${estabelecimentoSelecionado.nome} no PertoDaqui, o guia de comércios de Russas: ${linkDoPerfil(estabelecimentoSelecionado)}`)}`}
+                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`Olha o ${estabelecimentoSelecionado.nome} no PertoDaqui, o guia de comércios de Russas: ${linkDoPerfil(estabelecimentoSelecionado)}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() =>
@@ -2504,10 +2506,13 @@ function App() {
                 <Navigation size={18} /> Como chegar
               </a>
 
-              {estabelecimentoSelecionado.telefone ? (
+              {montarLinkWhatsApp(estabelecimentoSelecionado.telefone, '') ? (
                 <a
                   className="modal-whatsapp"
-                  href={`https://wa.me/${estabelecimentoSelecionado.telefone.replace(/\D/g, '')}?text=${encodeURIComponent(`Olá! Encontrei ${estabelecimentoSelecionado.nome} no PertoDaqui e gostaria de mais informações.`)}`}
+                  href={montarLinkWhatsApp(
+                    estabelecimentoSelecionado.telefone,
+                    `Olá! Encontrei ${estabelecimentoSelecionado.nome} no PertoDaqui e gostaria de mais informações.`,
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() =>

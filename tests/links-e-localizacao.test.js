@@ -33,7 +33,7 @@ describe('link direto de perfil', () => {
 })
 
 describe('links de WhatsApp', () => {
-  it('formulário simplificado gera wa.me só com os 5 campos', () => {
+  it('formulário simplificado gera link direto do WhatsApp só com os 5 campos', () => {
     const link = montarLinkSolicitacao(
       {
         nome: 'Borracharia do Zé',
@@ -44,8 +44,8 @@ describe('links de WhatsApp', () => {
       },
       '5588993301847',
     )
-    assert.ok(link.startsWith('https://wa.me/5588993301847?text='))
-    const mensagem = decodeURIComponent(link.split('?text=')[1])
+    assert.ok(link.startsWith('https://api.whatsapp.com/send?phone=5588993301847&text='))
+    const mensagem = decodeURIComponent(link.split('&text=')[1])
     assert.match(mensagem, /Negócio: Borracharia do Zé/)
     assert.match(mensagem, /Categoria: Automotivo/)
     assert.match(mensagem, /Bairro: Centro/)
@@ -71,7 +71,7 @@ describe('links de WhatsApp', () => {
       '5588993301847',
       urlAtual,
     )
-    const mensagem = decodeURIComponent(link.split('?text=')[1])
+    const mensagem = decodeURIComponent(link.split('&text=')[1])
     assert.match(mensagem, /Sou o dono deste negócio/)
     assert.match(mensagem, /Negócio: Mi Glow Nails/)
     assert.match(mensagem, /\?negocio=mi-glow-nails/)
@@ -84,7 +84,7 @@ describe('links de WhatsApp', () => {
       '5588993301847',
       urlAtual,
     )
-    const mensagem = decodeURIComponent(link.split('?text=')[1])
+    const mensagem = decodeURIComponent(link.split('&text=')[1])
     assert.match(mensagem, /correção ou a exclusão/)
     assert.match(mensagem, /Categoria: Beleza e estética/)
     assert.match(mensagem, /\?negocio=mi-glow-nails/)
@@ -120,5 +120,27 @@ describe('distância e rota', () => {
     assert.match(comCoordenadas, /destination=-4\.9397%2C-37\.975/)
     const semCoordenadas = linkComoChegar(negocio)
     assert.match(decodeURIComponent(semCoordenadas), /Russas/)
+  })
+})
+
+import { montarLinkWhatsApp, normalizarTelefoneWhatsApp } from '../src/links.js'
+
+describe('normalização do WhatsApp do estabelecimento', () => {
+  it('Fabilio: número do formulário abre a conversa dele', () => {
+    assert.equal(
+      montarLinkWhatsApp('5588993309258', 'Olá!'),
+      'https://api.whatsapp.com/send?phone=5588993309258&text=Ol%C3%A1!',
+    )
+    assert.equal(normalizarTelefoneWhatsApp('88993309258'), '5588993309258')
+    assert.equal(normalizarTelefoneWhatsApp('(88) 99330-9258'), '5588993309258')
+    assert.equal(normalizarTelefoneWhatsApp('+55 88 9330-9258'), '5588993309258')
+  })
+  it('celular sem 55 e sem o 9 ganha os dois', () => {
+    assert.equal(normalizarTelefoneWhatsApp('8894494894'), '5588994494894')
+  })
+  it('fixo fica fixo e inválido retorna vazio', () => {
+    assert.equal(normalizarTelefoneWhatsApp('558834111510'), '558834111510')
+    assert.equal(normalizarTelefoneWhatsApp('123'), '')
+    assert.equal(montarLinkWhatsApp('', 'oi'), '')
   })
 })

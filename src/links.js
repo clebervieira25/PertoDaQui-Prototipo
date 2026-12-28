@@ -12,9 +12,45 @@ export function montarLinkPerfil(item, urlAtual) {
   return url.toString()
 }
 
+// Normaliza o telefone para o formato que o WhatsApp aceita:
+// 55 + DDD + 9 dígitos (celular). Aceita número salvo com ou sem
+// 55, com máscara e celular antigo sem o 9. Fixo (8 dígitos
+// começando em 2-5) fica como está. Retorna '' se não der para
+// montar um número válido, para o botão nem aparecer quebrado.
+export function normalizarTelefoneWhatsApp(numero) {
+  let digitos = String(numero ?? '').replace(/\D/g, '')
+  if (!digitos) return ''
+  if (digitos.startsWith('0')) digitos = digitos.replace(/^0+/, '')
+  // Sem DDI: DDD + número (10 ou 11 dígitos) ganha o 55.
+  if (digitos.length === 10 || digitos.length === 11) {
+    digitos = `55${digitos}`
+  }
+  if (!digitos.startsWith('55')) return ''
+  const ddd = digitos.slice(2, 4)
+  let assinante = digitos.slice(4)
+  if (!/^[1-9][0-9]$/.test(ddd)) return ''
+  // Celular antigo sem o 9: 8 dígitos começando em 6-9.
+  if (assinante.length === 8 && /^[6-9]/.test(assinante)) {
+    assinante = `9${assinante}`
+  }
+  if (assinante.length === 9 && assinante.startsWith('9')) {
+    return `55${ddd}${assinante}`
+  }
+  // Fixo: 8 dígitos começando em 2-5.
+  if (assinante.length === 8 && /^[2-5]/.test(assinante)) {
+    return `55${ddd}${assinante}`
+  }
+  return ''
+}
+
 export function montarLinkWhatsApp(numero, mensagem) {
-  const digitos = String(numero ?? '').replace(/\D/g, '')
-  return `https://wa.me/${digitos}?text=${encodeURIComponent(mensagem)}`
+  const digitos = normalizarTelefoneWhatsApp(numero)
+  if (!digitos) return ''
+  // api.whatsapp.com/send abre direto a conversa no aplicativo;
+  // o wa.me com target=_blank no Android caía na página
+  // intermediária e não abria o bate-papo do cliente.
+  const texto = mensagem ? `&text=${encodeURIComponent(mensagem)}` : ''
+  return `https://api.whatsapp.com/send?phone=${digitos}${texto}`
 }
 
 // CEP brasileiro: máscara 00000-000 a partir dos dígitos digitados
