@@ -626,7 +626,8 @@
     "latitude": -4.9377477,
     "longitude": -37.9738575,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1576925673"
+    "osmId": "way/1576925673",
+    "imagem": "bella-mina.svg"
   },
   {
     "nome": "Berçário AML Aconchego",
@@ -4196,7 +4197,8 @@
     "latitude": -4.9380975,
     "longitude": -37.9738157,
     "fonte": "OpenStreetMap",
-    "osmId": "way/1576925729"
+    "osmId": "way/1576925729",
+    "imagem": "mundo-20-25.svg"
   },
   {
     "nome": "Mundo do Bebê",
@@ -4213,7 +4215,8 @@
     "latitude": -4.9376812,
     "longitude": -37.9746628,
     "fonte": "OpenStreetMap",
-    "osmId": "node/14361091563"
+    "osmId": "node/14361091563",
+    "imagem": "mundo-do-bebe.svg"
   },
   {
     "nome": "M´s BUFFET",
