@@ -723,6 +723,8 @@ function App() {
   const [indiceAnuncio, setIndiceAnuncio] = useState(0)
   const [vitrinePausada, setVitrinePausada] = useState(false)
   const [anuncioPausado, setAnuncioPausado] = useState(false)
+  const retomarVitrineRef = useRef(null)
+  const retomarAnuncioRef = useRef(null)
   // Localização da pessoa ("Perto de mim"): fica só na memória da página,
   // nunca é salva no navegador.
   const [localizacaoUsuario, setLocalizacaoUsuario] = useState(null)
@@ -1249,6 +1251,20 @@ function App() {
     'Olá! Quero anunciar meu estabelecimento no PertoDaqui e ter mais visibilidade. Pode me passar as informações?',
   )
 
+  // Pausa temporária das vitrines: toque/foco pausam, mas a
+  // rotação retoma sozinha após alguns segundos. Antes, o
+  // onTouchStart pausava sem nunca retomar no celular e a
+  // vitrine parava de rodar para sempre após o primeiro toque.
+  function pausarTemporariamente(setPausada, timerRef) {
+    setPausada(true)
+    if (timerRef.current) clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => setPausada(false), 10000)
+  }
+  function retomarAgora(setPausada, timerRef) {
+    if (timerRef.current) clearTimeout(timerRef.current)
+    setPausada(false)
+  }
+
   // Alternância automática confortável (6s), pausada em hover,
   // foco ou toque e desligada para quem prefere menos movimento.
   useEffect(() => {
@@ -1356,10 +1372,11 @@ function App() {
         className="anuncios-destaque"
         aria-label="Vitrine de anúncios"
         onMouseEnter={() => setAnuncioPausado(true)}
-        onMouseLeave={() => setAnuncioPausado(false)}
-        onFocus={() => setAnuncioPausado(true)}
-        onBlur={() => setAnuncioPausado(false)}
-        onTouchStart={() => setAnuncioPausado(true)}
+        onMouseLeave={() => retomarAgora(setAnuncioPausado, retomarAnuncioRef)}
+        onFocus={() => pausarTemporariamente(setAnuncioPausado, retomarAnuncioRef)}
+        onBlur={() => retomarAgora(setAnuncioPausado, retomarAnuncioRef)}
+        onTouchStart={() => pausarTemporariamente(setAnuncioPausado, retomarAnuncioRef)}
+        onTouchEnd={() => pausarTemporariamente(setAnuncioPausado, retomarAnuncioRef)}
       >
         <div className="anuncios-container">
           {slideAnuncioAtual?.tipo === 'anuncie-aqui' ? (
@@ -1493,10 +1510,11 @@ function App() {
           <div
             className="hero-visual"
             onMouseEnter={() => setVitrinePausada(true)}
-            onMouseLeave={() => setVitrinePausada(false)}
-            onFocus={() => setVitrinePausada(true)}
-            onBlur={() => setVitrinePausada(false)}
-            onTouchStart={() => setVitrinePausada(true)}
+            onMouseLeave={() => retomarAgora(setVitrinePausada, retomarVitrineRef)}
+            onFocus={() => pausarTemporariamente(setVitrinePausada, retomarVitrineRef)}
+            onBlur={() => retomarAgora(setVitrinePausada, retomarVitrineRef)}
+            onTouchStart={() => pausarTemporariamente(setVitrinePausada, retomarVitrineRef)}
+            onTouchEnd={() => pausarTemporariamente(setVitrinePausada, retomarVitrineRef)}
           >
             {slideVitrineAtual?.tipo === 'anuncie-aqui' ? (
               <a
