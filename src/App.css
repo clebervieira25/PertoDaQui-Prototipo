@@ -3680,3 +3680,38 @@ select:focus-visible {
   .card-estabelecimento:hover, .card-estabelecimento:active { transform: none; }
   html { scroll-behavior: auto; }
 }
+
+/* Correção do trilho por categoria (28/12/2026): a grade da
+   home não limitava a coluna, então o bloco crescia até a
+   largura de todos os cards e o trilho nunca rolava — o
+   restante ficava cortado pelo overflow-x: clip do site. */
+.destaques-home { grid-template-columns: minmax(0, 1fr); }
+.destaques-home > *,
+.bloco-destaque,
+.como-funciona {
+  min-width: 0;
+  max-width: 100%;
+}
+.trilho-cards,
+.abas-categoria,
+.categorias {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.trilho-cards::-webkit-scrollbar { display: none; }
+.trilho-cards {
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+}
+.trilho-cards .card-estabelecimento { min-width: 0; }
+@media (max-width: 650px) {
+  /* Card um pouco menor que a tela: o próximo aparece na
+     borda e convida a deslizar para o lado. */
+  .trilho-cards { grid-auto-columns: minmax(272px, 84vw); }
+}
