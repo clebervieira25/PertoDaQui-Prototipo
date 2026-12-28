@@ -672,6 +672,9 @@ function App() {
     return [...somenteLocais, ...baseComEdicoes]
   }, [registrosLocais])
   const [busca, setBusca] = useState('')
+  // Qual campo de busca está mostrando sugestões ao vivo
+  // ('principal' | 'fixa' | null).
+  const [sugestoesBusca, setSugestoesBusca] = useState(null)
   const [categoriaSelecionada, setCategoriaSelecionada] = useState('Todos')
   const [subcategoriaSelecionada, setSubcategoriaSelecionada] = useState('')
   const [bairroSelecionado, setBairroSelecionado] = useState('')
@@ -971,6 +974,64 @@ function App() {
   const limiteResultados =
     loteResultados.chave === chaveFiltros ? loteResultados.limite : 24
   const resultadosVisiveis = resultados.slice(0, limiteResultados)
+
+  // Sugestões ao vivo: enquanto digita, os estabelecimentos que
+  // correspondem à pesquisa já aparecem embaixo do campo.
+  const sugestoes = busca.trim().length >= 2 ? resultados.slice(0, 6) : []
+
+  function aoDigitarBusca(event, campo) {
+    setBusca(event.target.value)
+    setSugestoesBusca(event.target.value.trim().length >= 2 ? campo : null)
+  }
+
+  // Tecla Buscar/Enter do teclado: confirma a busca (já filtrada ao
+  // digitar), fecha o teclado tirando o foco do campo e rola até os
+  // resultados, dando visibilidade total ao que foi encontrado.
+  function confirmarBusca(event) {
+    event.preventDefault()
+    setSugestoesBusca(null)
+    document.activeElement?.blur()
+    requestAnimationFrame(() => {
+      document.getElementById('explorar')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    })
+  }
+
+  function escolherSugestao(item) {
+    setSugestoesBusca(null)
+    document.activeElement?.blur()
+    abrirPerfil(item, 'sugestao_busca')
+  }
+
+  function listaSugestoes(campo) {
+    if (sugestoesBusca !== campo || sugestoes.length === 0) return null
+    return (
+      <ul className="busca-sugestoes" role="listbox" aria-label="Estabelecimentos encontrados">
+        {sugestoes.map((item) => (
+          <li key={item.id}>
+            <button
+              type="button"
+              role="option"
+              aria-selected="false"
+              onPointerDown={(event) => {
+                event.preventDefault()
+                escolherSugestao(item)
+              }}
+            >
+              <Search size={15} aria-hidden="true" />
+              <span className="busca-sugestao-nome">{item.nome}</span>
+              <span className="busca-sugestao-meta">
+                {item.subcategoria || item.categoria}
+                {item.bairro ? ` · ${item.bairro}` : ''}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    )
+  }
 
   // Medição da busca: espera a pessoa parar de digitar para registrar
   // o termo e quantos resultados apareceram. Termo curto demais não
@@ -1395,28 +1456,24 @@ function App() {
               e valorize quem faz parte da sua cidade.
             </p>
 
-            <form
-              className="busca-principal"
-              onSubmit={(event) => {
-                // Enter no campo faz o mesmo que clicar em "Buscar":
-                // aplica a busca (já filtrada ao digitar) e rola até
-                // os resultados, sem recarregar a página.
-                event.preventDefault()
-                document.getElementById('explorar')?.scrollIntoView({
-                  behavior: 'smooth',
-                })
-              }}
-            >
+            <form className="busca-principal" onSubmit={confirmarBusca} role="search">
               <Search size={21} />
               <input
                 type="search"
+                enterKeyHint="search"
+                autoComplete="off"
                 placeholder="O que você está procurando?"
+                aria-label="Buscar comércio, serviço ou bairro"
+                aria-expanded={sugestoesBusca === 'principal' && sugestoes.length > 0}
                 value={busca}
-                onChange={(event) => setBusca(event.target.value)}
+                onChange={(event) => aoDigitarBusca(event, 'principal')}
+                onFocus={() => busca.trim().length >= 2 && setSugestoesBusca('principal')}
+                onBlur={() => setTimeout(() => setSugestoesBusca(null), 150)}
               />
               <button type="submit">
                 Buscar <ArrowRight size={17} />
               </button>
+              {listaSugestoes('principal')}
             </form>
 
             <div className="localizacao">
@@ -1591,26 +1648,32 @@ function App() {
         )}
 
         <section className="explorar" id="explorar">
-          <div className="busca-fixa" role="search">
+          <form className="busca-fixa" role="search" onSubmit={confirmarBusca}>
             <Search size={18} aria-hidden="true" />
             <input
               type="search"
+              enterKeyHint="search"
+              autoComplete="off"
               placeholder="Buscar comércio, serviço ou bairro…"
               aria-label="Buscar comércio, serviço ou bairro"
+              aria-expanded={sugestoesBusca === 'fixa' && sugestoes.length > 0}
               value={busca}
-              onChange={(event) => setBusca(event.target.value)}
+              onChange={(event) => aoDigitarBusca(event, 'fixa')}
+              onFocus={() => busca.trim().length >= 2 && setSugestoesBusca('fixa')}
+              onBlur={() => setTimeout(() => setSugestoesBusca(null), 150)}
             />
             {busca && (
               <button
                 type="button"
                 className="busca-limpar"
                 aria-label="Limpar busca"
-                onClick={() => setBusca('')}
+                onClick={() => { setBusca(''); setSugestoesBusca(null) }}
               >
                 <X size={16} />
               </button>
             )}
-          </div>
+            {listaSugestoes('fixa')}
+          </form>
           <div className="secao-cabecalho">
             <div>
               <span className="sobretitulo">EXPLORE RUSSAS</span>

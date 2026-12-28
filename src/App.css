@@ -222,6 +222,7 @@ a {
 }
 
 .busca-principal {
+  position: relative;
   width: 100%;
   max-width: 555px;
   min-height: 66px;
@@ -3345,4 +3346,58 @@ select:focus-visible {
   .anuncio-anuncie-cta { padding: 9px 11px; font-size: 12px; }
   .anuncio-estabelecimento-texto strong { font-size: 15px; }
   .anuncio-estabelecimento-texto span { font-size: 11px; }
+}
+
+/* Sugestões ao vivo da busca: estabelecimentos correspondentes
+   aparecem embaixo do campo enquanto a pessoa digita. */
+.busca-sugestoes {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid #dfe8e2;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(16, 63, 53, .18);
+  text-align: left;
+}
+.busca-sugestoes li { margin: 0; }
+.busca-sugestoes button {
+  width: 100%;
+  height: auto;
+  min-height: 48px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.busca-sugestoes button:hover,
+.busca-sugestoes button:focus-visible {
+  background: var(--verde-claro);
+  transform: none;
+}
+.busca-sugestao-nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.busca-sugestao-meta {
+  flex: none;
+  color: #7b8a83;
+  font-size: 12px;
+  font-weight: 500;
 }
