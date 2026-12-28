@@ -3545,3 +3545,9 @@ select:focus-visible {
     line-height: 1.2;
   }
 }
+
+/* Respiro também em cima e embaixo na primeira vitrine. */
+.cabecalho-fixo .anuncio-slide { padding-top: 22px; padding-bottom: 22px; }
+@media (max-width: 650px) {
+  .cabecalho-fixo .anuncio-slide { padding-top: 20px; padding-bottom: 20px; }
+}
