@@ -1165,7 +1165,7 @@ function App() {
 
   // Compartilhar o perfil: usa a folha de compartilhamento do
   // aparelho quando existe (WhatsApp, Instagram etc.); sem ela,
-  // copia o link. O botao de WhatsApp ao lado cobre o resto.
+  // copia o link.
   async function compartilharPerfil(item) {
     const link = linkDoPerfil(item)
     const texto = `Olha o ${item.nome} no PertoDaqui, o guia de comércios de Russas:`
@@ -2419,20 +2419,6 @@ function App() {
                 >
                   <Share2 size={17} /> Compartilhar perfil
                 </button>
-                <a
-                  className="botao-compartilhar botao-compartilhar-whatsapp"
-                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`Olha o ${estabelecimentoSelecionado.nome} no PertoDaqui, o guia de comércios de Russas: ${linkDoPerfil(estabelecimentoSelecionado)}`)}`}
-                  rel="noopener noreferrer"
-                  onClick={() =>
-                    registrarEvento('perfil_compartilhado', {
-                      negocio_id: String(estabelecimentoSelecionado.id),
-                      negocio_nome: estabelecimentoSelecionado.nome,
-                      metodo: 'whatsapp',
-                    })
-                  }
-                >
-                  <MessageCircle size={17} /> Enviar no WhatsApp
-                </a>
               </div>
               {avisoCompartilhar && (
                 <p className="aviso-compartilhar" role="status">

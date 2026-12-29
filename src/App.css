@@ -2682,8 +2682,7 @@ a.modal-whatsapp:hover {
 /* Compartilhar o perfil (link direto ?negocio=<id>) */
 .modal-compartilhar {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: 1fr;
   margin: 12px 0 0;
 }
 
@@ -2709,11 +2708,6 @@ a.modal-whatsapp:hover {
   transform: translateY(-1px);
 }
 
-.botao-compartilhar-whatsapp {
-  border-color: #bfe8cf;
-  color: #128c4b;
-}
-
 .aviso-compartilhar {
   margin: 10px 0 0;
   color: #128c4b;
@@ -2721,12 +2715,6 @@ a.modal-whatsapp:hover {
   font-size: 0.92rem;
   text-align: center;
   overflow-wrap: anywhere;
-}
-
-@media (max-width: 650px) {
-  .modal-compartilhar {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Filtro "aberto agora" e selos de horário */
