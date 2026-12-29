@@ -3285,5 +3285,25 @@
     "longitude": null,
     "imagem": "",
     "fonte": "Varredura PertoDaqui 27/12/2026 (Google/Instagram/Facebook)"
+  },
+  {
+    "id": "gg-hamburgueria",
+    "nome": "GG Hamburgueria",
+    "categoria": "Alimentação",
+    "subcategoria": "Hamburgueria",
+    "descricao": "Hamburgueria na Praça da Matriz, em Russas. Faz entrega.",
+    "bairro": "Praça da Matriz",
+    "local": "Russas, CE",
+    "endereco": "Avenida Dom Lino - Russas - CE",
+    "horario": "Segunda a sábado, 17h às 23h",
+    "telefone": "5588997474979",
+    "site": "",
+    "instagram": "https://www.instagram.com/gg_hamburgueria_",
+    "facebook": "",
+    "latitude": null,
+    "longitude": null,
+    "imagem": "gg-hamburgueria.svg",
+    "fonte": "Cadastro PertoDaqui pelo formulário/WhatsApp em 28/12/2026, confirmado pela dona Larisse",
+    "perfilConfirmado": true
   }
 ]
