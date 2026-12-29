@@ -582,7 +582,6 @@ function CardEstabelecimento({
             <a
               className="card-acao card-acao-whatsapp"
               href={linkWhatsApp}
-              target="_blank"
               rel="noopener noreferrer"
               aria-label={`Conversar com ${item.nome} pelo WhatsApp`}
               onClick={() =>
@@ -670,7 +669,6 @@ function SecaoAgendaCultural() {
         <a
           className="agenda-divulgar"
           href={linkDivulgar}
-          target="_blank"
           rel="noopener noreferrer"
         >
           <CalendarDays size={17} /> Divulgar meu evento
@@ -1279,10 +1277,9 @@ function App() {
       return
     }
     setAvisoSolicitacao('')
-    window.open(
-      montarLinkSolicitacao(campos, WHATSAPP_PERTO_DAQUI),
-      '_blank',
-      'noopener,noreferrer',
+    window.location.href = montarLinkSolicitacao(
+      campos,
+      WHATSAPP_PERTO_DAQUI,
     )
     fecharSolicitacao()
   }
@@ -1489,7 +1486,6 @@ function App() {
             <a
               className="anuncio-slide anuncio-anuncie"
               href={linkAnunciar}
-              target="_blank"
               rel="noopener noreferrer"
               aria-label="Anuncie aqui seu estabelecimento e tenha mais visibilidade. Falar no WhatsApp"
             >
@@ -1631,7 +1627,6 @@ function App() {
               <a
                 className="hero-vitrine-anuncie"
                 href={linkAnunciar}
-                target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Anuncie aqui seu estabelecimento e tenha mais visibilidade. Falar no WhatsApp"
               >
@@ -2427,7 +2422,6 @@ function App() {
                 <a
                   className="botao-compartilhar botao-compartilhar-whatsapp"
                   href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`Olha o ${estabelecimentoSelecionado.nome} no PertoDaqui, o guia de comércios de Russas: ${linkDoPerfil(estabelecimentoSelecionado)}`)}`}
-                  target="_blank"
                   rel="noopener noreferrer"
                   onClick={() =>
                     registrarEvento('perfil_compartilhado', {
@@ -2455,7 +2449,6 @@ function App() {
                     WHATSAPP_PERTO_DAQUI,
                     window.location.href,
                   )}
-                  target="_blank"
                   rel="noopener noreferrer"
                   onClick={() =>
                     registrarEvento('clique_reivindicar_perfil', {
@@ -2474,7 +2467,6 @@ function App() {
                     WHATSAPP_PERTO_DAQUI,
                     window.location.href,
                   )}
-                  target="_blank"
                   rel="noopener noreferrer"
                   onClick={() =>
                     registrarEvento('clique_correcao_exclusao', {
@@ -2514,7 +2506,6 @@ function App() {
                     estabelecimentoSelecionado.telefone,
                     `Olá! Encontrei ${estabelecimentoSelecionado.nome} no PertoDaqui e gostaria de mais informações.`,
                   )}
-                  target="_blank"
                   rel="noopener noreferrer"
                   onClick={() =>
                     registrarEvento('clique_whatsapp', {
@@ -2581,7 +2572,6 @@ function App() {
                       WHATSAPP_PERTO_DAQUI,
                       'Olá! Quero falar com o PertoDaqui.',
                     )}
-                    target="_blank"
                     rel="noopener noreferrer"
                   >
                     <MessageCircle size={18} /> Chamar no WhatsApp
