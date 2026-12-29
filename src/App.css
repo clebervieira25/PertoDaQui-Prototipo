@@ -3705,6 +3705,18 @@ select:focus-visible {
 }
 
 /* Galeria do perfil: principal + até 4 extras, clique amplia. */
+/* Foto principal maior para enquadrar melhor logos verticais e
+   quadradas, sempre inteira (contain), centralizada e sem corte. */
+.modal-imagem {
+  height: min(460px, 92vw, 62dvh);
+  object-fit: contain;
+  object-position: center;
+}
+@media (max-width: 650px) {
+  .modal-imagem {
+    height: min(380px, 94vw, 58dvh);
+  }
+}
 .modal-imagem-botao {
   display: block;
   width: 100%;
