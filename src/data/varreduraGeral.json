@@ -4125,22 +4125,27 @@
   },
   {
     "id": "luana-campos-maquiagem-penteados",
-    "nome": "Luana Campos Maquiagem & Penteados",
+    "nome": "Luana Campos Maquiadora & Penteadista",
     "categoria": "Beleza e estética",
     "subcategoria": "Maquiagem",
-    "descricao": "",
-    "bairro": "",
-    "local": "Russas",
-    "endereco": "",
-    "horario": "",
-    "telefone": "",
+    "descricao": "Maquiagem e penteado adulto e infantil, com agendamento de segunda a domingo.",
+    "bairro": "Centro",
+    "local": "Russas, CE",
+    "endereco": "Rua Maria Alice Biana Brito, 365 - Centro - Russas - CE",
+    "horario": "Segunda a domingo, com agendamento",
+    "telefone": "5585999158695",
     "site": "",
     "instagram": "https://www.instagram.com/lua._makeuprussas",
     "facebook": "",
     "latitude": null,
     "longitude": null,
-    "imagem": "",
-    "fonte": "Varredura PertoDaqui 27/12/2026 (Google/Instagram/Facebook)"
+    "imagem": "luana-campos-maquiadora-penteadista.svg",
+    "galeria": [
+      "luana-campos-maquiadora-penteadista.svg",
+      "luana-campos-servicos.svg"
+    ],
+    "fonte": "Confirmado pela dona pelo WhatsApp em 29/12/2026",
+    "perfilConfirmado": true
   },
   {
     "id": "maquiadora-samire",

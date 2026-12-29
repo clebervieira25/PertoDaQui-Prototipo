@@ -167,9 +167,13 @@ const estabelecimentosVarredura = [...espetinhosChurrascarias, ...alimentacaoVar
     ? `${import.meta.env.BASE_URL}images/${item.imagem}`
     : '',
   imagemId: null,
-  galeria: item.imagem
-    ? [`${import.meta.env.BASE_URL}images/${item.imagem}`]
-    : [],
+  galeria: Array.isArray(item.galeria) && item.galeria.length > 0
+    ? item.galeria.map(
+        (imagem) => `${import.meta.env.BASE_URL}images/${imagem}`,
+      )
+    : item.imagem
+      ? [`${import.meta.env.BASE_URL}images/${item.imagem}`]
+      : [],
   galeriaIds: [],
   tiktok: '',
   // Entraram nas varreduras de 27/12/2026: alimenta o bloco
