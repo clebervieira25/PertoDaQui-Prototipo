@@ -3703,3 +3703,94 @@ select:focus-visible {
      borda e convida a deslizar para o lado. */
   .trilho-cards { grid-auto-columns: minmax(272px, 84vw); }
 }
+
+/* Galeria do perfil: principal + até 4 extras, clique amplia. */
+.modal-imagem-botao {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #ffffff;
+  cursor: zoom-in;
+}
+.modal-galeria-imagens {
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+}
+.modal-galeria-botao {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #ffffff;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.modal-galeria-botao img {
+  display: block;
+  height: 110px;
+}
+.modal-imagem-botao:focus-visible,
+.modal-galeria-botao:focus-visible,
+.imagem-ampliada-fechar:focus-visible,
+.imagem-ampliada-nav:focus-visible {
+  outline: 3px solid #57c397;
+  outline-offset: 2px;
+}
+.imagem-ampliada-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 56px 64px;
+  background: rgba(5, 10, 8, .96);
+}
+.imagem-ampliada {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 112px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+}
+.imagem-ampliada-fechar,
+.imagem-ampliada-nav {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 50%;
+  background: rgba(15, 21, 18, .88);
+  color: #ffffff;
+  cursor: pointer;
+}
+.imagem-ampliada-fechar { top: 14px; right: 14px; }
+.imagem-ampliada-nav { top: 50%; transform: translateY(-50%); }
+.imagem-ampliada-anterior { left: 12px; }
+.imagem-ampliada-proxima { right: 12px; }
+.imagem-ampliada-contador {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 21, 18, .88);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}
+@media (max-width: 650px) {
+  .imagem-ampliada-fundo { padding: 64px 12px; }
+  .imagem-ampliada { max-height: calc(100dvh - 128px); }
+  .imagem-ampliada-nav { width: 44px; height: 44px; }
+  .imagem-ampliada-anterior { left: 8px; }
+  .imagem-ampliada-proxima { right: 8px; }
+}

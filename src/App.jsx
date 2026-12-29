@@ -3,6 +3,8 @@ import {
   Search,
   MapPin,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ArrowRight,
   ArrowUpRight,
   Store,
@@ -43,6 +45,7 @@ import varreduraGeral from './data/varreduraGeral.json'
 import varredura28dez from './data/varredura28dez.json'
 import agendaCultural from './data/agendaCultural.json'
 import { buscarImagem } from './imageStorage'
+import { imagensDoPerfil } from './galeria.js'
 import {
   coordenadasValidas,
   converterCoordenada,
@@ -168,9 +171,9 @@ const estabelecimentosVarredura = [...espetinhosChurrascarias, ...alimentacaoVar
     : '',
   imagemId: null,
   galeria: Array.isArray(item.galeria) && item.galeria.length > 0
-    ? item.galeria.map(
-        (imagem) => `${import.meta.env.BASE_URL}images/${imagem}`,
-      )
+    ? item.galeria
+        .slice(0, 5)
+        .map((imagem) => `${import.meta.env.BASE_URL}images/${imagem}`)
     : item.imagem
       ? [`${import.meta.env.BASE_URL}images/${item.imagem}`]
       : [],
@@ -460,6 +463,7 @@ function ControlePertoDeMim({
           {status.mensagem}
         </p>
       )}
+
     </div>
   )
 }
@@ -798,6 +802,22 @@ function App() {
   const [categoriaSolicitacao, setCategoriaSolicitacao] = useState('')
   const [avisoCompartilhar, setAvisoCompartilhar] = useState('')
   const [imagensCarregadas, setImagensCarregadas] = useState({})
+  const [indiceImagemAmpliada, setIndiceImagemAmpliada] = useState(null)
+  const imagensPerfilSelecionado = estabelecimentoSelecionado
+    ? imagensDoPerfil({
+        principal:
+          (estabelecimentoSelecionado.imagemId &&
+            imagensCarregadas[estabelecimentoSelecionado.imagemId]) ||
+          estabelecimentoSelecionado.imagem ||
+          (estabelecimentoSelecionado.galeria ?? []).find(Boolean) ||
+          (estabelecimentoSelecionado.galeriaIds ?? [])
+            .map((id) => imagensCarregadas[id])
+            .find(Boolean),
+        galeria: estabelecimentoSelecionado.galeria,
+        galeriaIds: estabelecimentoSelecionado.galeriaIds,
+        imagensCarregadas,
+      })
+    : []
   const [indiceVitrine, setIndiceVitrine] = useState(0)
   const [abaCategoria, setAbaCategoria] = useState('Alimentação')
   const [indiceAnuncio, setIndiceAnuncio] = useState(0)
@@ -865,10 +885,27 @@ function App() {
     localStorage.setItem('pertodaqui-favoritos', JSON.stringify(favoritos))
   }, [favoritos])
 
-  // Fecha os modais com a tecla Escape.
+  // Fecha os modais com Escape; na imagem ampliada, Escape fecha
+  // só a ampliação e as setas navegam entre as imagens do perfil.
   useEffect(() => {
     if (!solicitacaoAberta && !estabelecimentoSelecionado && !paginaConfianca) return
     function aoTeclar(event) {
+      if (indiceImagemAmpliada !== null) {
+        if (event.key === 'Escape') {
+          setIndiceImagemAmpliada(null)
+        } else if (event.key === 'ArrowRight' && imagensPerfilSelecionado.length > 1) {
+          setIndiceImagemAmpliada(
+            (atual) => (atual + 1) % imagensPerfilSelecionado.length,
+          )
+        } else if (event.key === 'ArrowLeft' && imagensPerfilSelecionado.length > 1) {
+          setIndiceImagemAmpliada(
+            (atual) =>
+              (atual - 1 + imagensPerfilSelecionado.length) %
+              imagensPerfilSelecionado.length,
+          )
+        }
+        return
+      }
       if (event.key !== 'Escape') return
       if (paginaConfianca) {
         setPaginaConfianca(null)
@@ -880,7 +917,13 @@ function App() {
     }
     document.addEventListener('keydown', aoTeclar)
     return () => document.removeEventListener('keydown', aoTeclar)
-  }, [solicitacaoAberta, estabelecimentoSelecionado, paginaConfianca])
+  }, [
+    solicitacaoAberta,
+    estabelecimentoSelecionado,
+    paginaConfianca,
+    indiceImagemAmpliada,
+    imagensPerfilSelecionado.length,
+  ])
 
   useEffect(() => {
     let cancelado = false
@@ -1140,6 +1183,7 @@ function App() {
   }
 
   function abrirPerfil(item, origem) {
+    setIndiceImagemAmpliada(null)
     setEstabelecimentoSelecionado(item)
     setAvisoCompartilhar('')
     const url = new URL(window.location.href)
@@ -1154,6 +1198,7 @@ function App() {
   }
 
   function fecharPerfil() {
+    setIndiceImagemAmpliada(null)
     setEstabelecimentoSelecionado(null)
     setAvisoCompartilhar('')
     const url = new URL(window.location.href)
@@ -2281,11 +2326,26 @@ function App() {
               ×
             </button>
 
-            <FotoEstabelecimento
-              item={estabelecimentoSelecionado}
-              imagensCarregadas={imagensCarregadas}
-              className="modal-imagem"
-            />
+            {imagensPerfilSelecionado.length > 0 ? (
+              <button
+                type="button"
+                className="modal-imagem-botao"
+                onClick={() => setIndiceImagemAmpliada(0)}
+                aria-label={`Ampliar imagem de ${estabelecimentoSelecionado.nome}`}
+              >
+                <FotoEstabelecimento
+                  item={estabelecimentoSelecionado}
+                  imagensCarregadas={imagensCarregadas}
+                  className="modal-imagem"
+                />
+              </button>
+            ) : (
+              <FotoEstabelecimento
+                item={estabelecimentoSelecionado}
+                imagensCarregadas={imagensCarregadas}
+                className="modal-imagem"
+              />
+            )}
 
             <div className="modal-conteudo">
               <span className="card-categoria">
@@ -2391,26 +2451,25 @@ function App() {
                 </div>
               )}
 
-              {((estabelecimentoSelecionado.galeria ?? []).length > 0 ||
-                (estabelecimentoSelecionado.galeriaIds ?? []).length > 0) && (
+              {imagensPerfilSelecionado.length > 1 && (
                 <div className="modal-galeria">
                   <h3>Fotos do estabelecimento</h3>
                   <div className="modal-galeria-imagens">
-                    {[
-                      ...(estabelecimentoSelecionado.galeria ?? []).map((foto, indice) => ({
-                        chave: `link-${indice}`,
-                        url: foto,
-                      })),
-                      ...(estabelecimentoSelecionado.galeriaIds ?? []).map((id) => ({
-                        chave: id,
-                        url: imagensCarregadas[id],
-                      })),
-                    ].filter((foto) => foto.url).map((foto, indice) => (
-                      <img
-                        key={foto.chave}
-                        src={foto.url}
-                        alt={`Foto ${indice + 1} de ${estabelecimentoSelecionado.nome}`}
-                      />
+                    {imagensPerfilSelecionado.slice(1).map((foto, indice) => (
+                      <button
+                        key={`${foto}-${indice}`}
+                        type="button"
+                        className="modal-galeria-botao"
+                        onClick={() => setIndiceImagemAmpliada(indice + 1)}
+                        aria-label={`Ampliar foto ${indice + 2} de ${estabelecimentoSelecionado.nome}`}
+                      >
+                        <img
+                          src={foto}
+                          alt={`Foto ${indice + 2} de ${estabelecimentoSelecionado.nome}`}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -2669,6 +2728,68 @@ function App() {
         <ArrowUp size={19} aria-hidden="true" />
         <span>Topo</span>
       </button>
+
+      {estabelecimentoSelecionado &&
+        indiceImagemAmpliada !== null &&
+        imagensPerfilSelecionado[indiceImagemAmpliada] && (
+          <div
+            className="imagem-ampliada-fundo"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Imagem ampliada de ${estabelecimentoSelecionado.nome}`}
+            onClick={() => setIndiceImagemAmpliada(null)}
+          >
+            <button
+              type="button"
+              className="imagem-ampliada-fechar"
+              onClick={() => setIndiceImagemAmpliada(null)}
+              aria-label="Fechar imagem ampliada"
+            >
+              <X size={24} />
+            </button>
+            {imagensPerfilSelecionado.length > 1 && (
+              <button
+                type="button"
+                className="imagem-ampliada-nav imagem-ampliada-anterior"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  setIndiceImagemAmpliada(
+                    (atual) =>
+                      (atual - 1 + imagensPerfilSelecionado.length) %
+                      imagensPerfilSelecionado.length,
+                  )
+                }}
+                aria-label="Imagem anterior"
+              >
+                <ChevronLeft size={28} />
+              </button>
+            )}
+            <img
+              className="imagem-ampliada"
+              src={imagensPerfilSelecionado[indiceImagemAmpliada]}
+              alt={`Imagem ${indiceImagemAmpliada + 1} de ${estabelecimentoSelecionado.nome}`}
+              onClick={(event) => event.stopPropagation()}
+            />
+            {imagensPerfilSelecionado.length > 1 && (
+              <button
+                type="button"
+                className="imagem-ampliada-nav imagem-ampliada-proxima"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  setIndiceImagemAmpliada(
+                    (atual) => (atual + 1) % imagensPerfilSelecionado.length,
+                  )
+                }}
+                aria-label="Próxima imagem"
+              >
+                <ChevronRight size={28} />
+              </button>
+            )}
+            <span className="imagem-ampliada-contador">
+              {indiceImagemAmpliada + 1} de {imagensPerfilSelecionado.length}
+            </span>
+          </div>
+        )}
 
       <footer className="rodape">
         <a className="marca" href="#inicio" onClick={voltarAoTopo} aria-label="PertoDaqui — voltar ao início">
