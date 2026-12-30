@@ -122,8 +122,8 @@ const estabelecimentosImportados = comerciosImportados.map((item) => ({
 // Mi Glow Nails: primeiro negócio cadastrado com arte própria no
 // PertoDaqui (banner do cabeçalho + destaque do hero). Entra na base
 // do código, junto dos importados, para aparecer em qualquer
-// dispositivo. Sem telefone/endereço/horário inventados: só os dados
-// da arte (nome, slogan e Instagram).
+// dispositivo. Dados completados por Cleber em 30/12/2026:
+// WhatsApp, endereço, bairro e horário confirmados.
 const imagemDestaqueMiGlow = `${import.meta.env.BASE_URL}images/mi-glow-nails-destaque.svg`
 
 const miGlowNails = {
@@ -133,11 +133,11 @@ const miGlowNails = {
   subcategoria: 'Manicure',
   descricao:
     'Unhas bem cuidadas e sempre lindas, com higiene e segurança em todo atendimento. Atendimento com a Michelle: seu brilho, nosso cuidado!',
-  bairro: '',
+  bairro: 'Catumbela',
   local: 'Russas, CE',
-  endereco: '',
-  horario: '',
-  telefone: '',
+  endereco: 'Rua Sgt Paulo Célio Santiago Félix, 545 - Catumbela - Russas - CE',
+  horario: 'Segunda a sábado, 8h às 18h',
+  telefone: '5588992504454',
   latitude: null,
   longitude: null,
   instagram: 'https://www.instagram.com/miglow_nails',
