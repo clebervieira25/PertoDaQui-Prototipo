@@ -993,10 +993,10 @@
     "categoria": "Alimentação",
     "subcategoria": "Açaíteria",
     "descricao": "",
-    "bairro": "",
+    "bairro": "Centro",
     "local": "Russas",
     "endereco": "Rua Cônego Agostinho, 2141-A - Russas - CE",
-    "horario": "",
+    "horario": "16h às 0h",
     "telefone": "5588992814594",
     "site": "",
     "instagram": "https://www.instagram.com/acaidanayrussas",
@@ -1004,7 +1004,8 @@
     "latitude": null,
     "longitude": null,
     "imagem": "acai-da-nay.svg",
-    "fonte": "Varredura PertoDaqui 27/12/2026 (Google/Instagram/Facebook)"
+    "fonte": "Confirmado pela dona no Direct em 31/12/2026",
+    "perfilConfirmado": true
   },
   {
     "id": "bita-s-acaiteria-e-sorveteria",
