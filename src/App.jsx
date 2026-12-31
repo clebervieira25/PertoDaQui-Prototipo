@@ -2865,7 +2865,7 @@ const subcategoriasPorCategoria = {
   'Comércio': [
     'Loja de roupas', 'Loja de calçados', 'Mercado', 'Mercadinho', 'Supermercado', 'Bodega', 'Mercantil',
     'Mercearia', 'Eletrônicos', 'Móveis', 'Cosméticos',
-    'Papelaria', 'Material esportivo', 'Brinquedos', 'Presentes',
+    'Papelaria', 'Material esportivo', 'Brinquedos', 'Presentes', 'Comunicação visual',
     'Ótica', 'Artigos para bebê', 'Arte e artesanato',
     'Shopping e centro comercial'
   ],
